@@ -68,3 +68,5 @@ cd native && sh try.sh
 [Full reproduction](bridge/README.md) · [Native verification](bridge/native/README.md)
 
 This is an explicit arithmetic upper bound, not a proven optimum, conventional FLOP record, or claim of unrestricted asymptotic novelty. Historical priority remains open; small-angle cancellation affects the exact-count circuit's numerical accuracy.
+
+[Appendix: non-power-of-two FFTs (1,000 and 1,536 points)](bridge/appendix/README.md)
