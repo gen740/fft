@@ -9,7 +9,7 @@ For a power-of-two length N, the leading arithmetic cost of the construction is
 | Complex → complex | (8/3) N log₂ N | (5/2) N log₂ N | 6.25% |
 | Real → nonredundant complex | (4/3) N log₂ N | (5/4) N log₂ N | 6.25% |
 
-Lower-order terms matter. For **N = 1024** the exact count drops from **25,488 to 23,120** (9.29%) for complex data and **11,722 to 10,826** (7.64%) for real data.
+The leading coefficient of 5/2 can already be derived by combining the known Alman–Rao decomposition with Sussman’s October 2026 Walsh construction. The candidate novelty is the additional finite-size savings from overlapping transform boundaries; see the [prior-art audit](NOVELTY.md). Lower-order terms matter. For **N = 1024** the exact count drops from **25,488 to 23,120** (9.29%) for complex data and **11,722 to 10,826** (7.64%) for real data.
 
 This is a research prototype and a candidate improvement over the cited arithmetic bounds, **not** a proof of globally minimal operation count or a claim of faster runtime than FFTW. Independent mathematical review is welcome. The construction uses precomputed constants; output is unnormalized and in natural order, with positive DFT exponent. Negative exponent follows by conjugation; the mathematical count absorbs sign choices rather than charging a separate machine instruction for each.
 
@@ -114,4 +114,4 @@ The generator, verifier and benchmark are self-contained; there is no dependency
 - [Bergach (2026)](https://arxiv.org/abs/2604.00567) — selecting the larger sine/cosine factor for stable rotations.
 - [Caprioli (2025), On the Flop and Flap Counts of the 2,8-Split-Radix FFT](https://arith2025.org/proceedings/215900a045.pdf) — motivation and comparable arithmetic metric, citing the Linzer–Feig bound.
 
-The priority of the upper bound relative to all prior research remains under review. This is a standalone experimental repository, not yet a production FFT library.
+The priority of the finite-size upper bound relative to all prior research remains under review; sub-N-log-N asymptotic exact-arithmetic algorithms are known. See [NOVELTY.md](NOVELTY.md) for the stronger derived baseline and limitations. This is a standalone experimental repository, not yet a production FFT library.
