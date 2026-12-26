@@ -1,0 +1,1 @@
+2048 basis inputs and 12 random vectors agree with scalar FMA, ignoring zero sign. Max basis component error 3.348710198e-14

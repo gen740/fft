@@ -1,7 +1,8 @@
 """Standalone native lowering helpers for this FFT comparison."""
-import io, os, re, subprocess
+import io, os, re, subprocess, sys
 from collections import Counter
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from diamond_emit import Network, Emit
 from program import numerical
 FIELDS="n,b,seed,round,slot,method,ops,loops,ns,error,setup_ms".split(",")
