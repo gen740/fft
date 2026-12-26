@@ -21,7 +21,19 @@ In the 64-point FFT, follow the butterflies for indices **1 and 9**. The first t
 
 ![Before and after fusion for k = 1 and 9. The three stages change from 8 + 8 + 8 operations to 4 + 6 + 10.](assets/fft64-fusion.png)
 
-The full 64-point circuit takes **796 operations** (226 adds or subtracts and 570 FMAs), down from 912 in the unfused reference circuit. The smaller example below shows how one pair of adjacent stages saves a single operation.
+For the **full 64-point FFT**, the [earlier construction](bridge/BASE-CASES.md) with leading coefficient 5/2 takes **808** operations. The crossed-rotation circuit takes **796** (226 additions or subtractions and 570 FMAs), saving **12**. The unfused reference circuit takes 912. These are separate comparisons with different baselines.
+
+## How does the saving scale?
+
+In a 256-point FFT, each of the two 64-point odd branches already uses the fusion shown above. Follow the blue lines across the dashed boundary. The final butterflies (U and V) of both children feed the parent's sums and differences (H). Crossing the real and imaginary lanes lets H also fuse with the rotations (R). At 45°, a sum/difference pair (E) replaces R.
+
+![Two 64-point branches feed the 256-point merge. Fusion across the boundary and within the merge saves n/2 + 1 operations at each size n of at least 64.](assets/fft-recursion.png)
+
+For each power of two $n \\ge 64$, the merge costs $7n/2-5$ after fusion. The children have sizes $n/2,n/4,n/4$. Substituting $a n \\log_2 n$ into the recurrence leaves $(3a/2)n$ to pay for the merge at leading order. Thus $3a/2=7/2$, giving **a = 7/3**. The [proof](bridge/PROOF.md) explains why the choices remain compatible at every depth.
+
+### The local identity
+
+The smaller example below shows how one pair of adjacent stages saves a single operation.
 
 ![Two lower intermediates are eliminated and one shared intermediate replaces them, reducing eight operations to seven](assets/shared-intermediate.png)
 
