@@ -1,0 +1,22 @@
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.768cm,y=1.35cm]
+\foreach \y in {.5,1,1.5,2,2.5,3}{
+\draw[ink!18] (-.5,\y) -- (18.5,\y);
+\node[anchor=east,font=\scriptsize] at (-.55,\y) {$\y$};
+}
+\draw[ink,line width=.7pt] (-.5,1) -- (18.5,1);
+\SpeedMarks
+\foreach \x/\c/\label in {0/blue/M3 Max,9.2/amber/i9-9880H}{
+\node[circle,fill=\c,inner sep=1.6pt] at (\x,3.48) {};
+\node[anchor=west,font=\small,text=\c] at (\x+.12,3.48) {\label{} split};
+\node[rectangle,draw=\c,inner sep=1.3pt] at (\x+3.9,3.48) {};
+\node[anchor=west,font=\small,text=\c] at (\x+4.02,3.48) {\label{} interleaved};
+}
+\end{tikzpicture}
+\caption{Best FFTW mode divided by the frozen plan time, median
+of paired ratios. Values above one favor our plan. Each length has
+two layouts per CPU. The initial menu excludes the later coprime
+and four-lane plans. Points with nearly identical values overlap.}
+\label{fig:speed}
+\end{figure}

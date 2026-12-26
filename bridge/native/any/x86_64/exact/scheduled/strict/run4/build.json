@@ -1,0 +1,44 @@
+{
+  "compiler": "clang version 21.1.8\nTarget: x86_64-unknown-linux-gnu\nThread model: posix\nInstalledDir: /nix/store/wra7pnc8v3vk7xl597kq79bbmvncxz8j-clang-21.1.8/bin\n",
+  "flags": [
+    "-std=c++23",
+    "-O3",
+    "-march=native",
+    "-ffp-contract=off",
+    "-fno-slp-vectorize",
+    "-I../..",
+    "-I/nix/store/p1x04k0cgj1zpmgrss5pvrl3zknc8hbp-fftw-double-3.3.11-dev/include"
+  ],
+  "link": [
+    "-L/nix/store/7x3w0icc4dskd77cryxh3jvqd30xz6zy-fftw-double-3.3.11/lib",
+    "-Wl,-rpath,/nix/store/7x3w0icc4dskd77cryxh3jvqd30xz6zy-fftw-double-3.3.11/lib",
+    "-lfftw3"
+  ],
+  "cpu": "Intel(R) Core(TM) i9-9880H CPU @ 2.30GHz",
+  "cpu_affinity": [
+    6
+  ],
+  "platform": "Linux-6.18.63-x86_64-with-glibc2.44",
+  "oracle_sha256": "1b848651de0afd493675f28606554c7293fd763b40cd5e97ff1ccaa58a06b6a2",
+  "check_only": false,
+  "rounds": 9,
+  "seeds": 3,
+  "ms": 3,
+  "source_sha256": {
+    "../../../kernel.hpp": "9f54370a21a25bba29cdae9d979bf9415fa1f23c114ffad298cacef3fb7e6419",
+    "../../../plan.hpp": "69e05e8b8b1b1cb93096688181917535ac5fbd1673297d4779f906549691ea4f",
+    "../../../references.hpp": "45d6fab85ebb21e29a27912ce268b3ce492b4a1fe2c67f2fc5db9666118ff475",
+    "../exact_avx.hpp": "b73b78efae027d7af37096d142562a8cd7fa8a76b72f710aaaf95cca054917e0",
+    "../verify.py": "c88115a6ba1b9f8384cfe7e43aee92eaaec9d7ea9707334b1f0033d57f3cb78e",
+    "audit.py": "cbc560c06a454138aedebd3caa0174284ec900307673be8bc0186a9ce92abaf0",
+    "bench.cpp": "197ed043827e14c434288096679efbb0513c00f5c46127998f020b6ff95ac585",
+    "metrics.py": "4c36da7da95ca1e5d571af0188ce3933fec50e01832933bb9a6363bf637d3f05",
+    "registers.py": "ec6217546a6fc41ee87c1155fa88fabb97d9baf530d0df4afbee3051076d056e",
+    "run.py": "3e73de13650f00cd7e910840e85a144820813a8eedc790cafa7ee9e96f0abb94",
+    "scheduled.hpp": "18832a687b5ef6ce641080126c2911753bcf6a12eea754efc02bb9419637d7bd",
+    "strict.py": "8264da5ac8e1bacf6db34d554f21a4553e561157680c00b58d52e04a62a8ee72"
+  },
+  "assembly_sha256": "8468974767227d340911a2fc2f9f185888228fcd4f41d7ae89de54f52e57c5d9",
+  "binary_sha256": "49348c641e60722899474ce542f48bddc10bf11ed48a63e9832ed9324e5cf1cd",
+  "first_seed": 11552391
+}

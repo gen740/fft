@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <cassert>
 #include <cstdint>
+#include <cstdlib>
+#include <functional>
 #include <iostream>
 #include <thread>
 #include <vector>

@@ -1,0 +1,1 @@
+plan/input checks 21892, max rel L2 vs FFTW 1.18233e-15, FFTW vs compensated DFT 5.29234e-16

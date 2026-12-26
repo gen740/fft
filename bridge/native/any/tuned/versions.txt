@@ -1,0 +1,4 @@
+1024,split,fftw-3.3.11-sse2-avx-avx2-avx2_128-avx512
+1024,interleaved,fftw-3.3.11-sse2-avx-avx2-avx2_128-avx512
+65536,split,fftw-3.3.11-sse2-avx-avx2-avx2_128-avx512
+65536,interleaved,fftw-3.3.11-sse2-avx-avx2-avx2_128-avx512

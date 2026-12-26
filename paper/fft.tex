@@ -1,0 +1,113 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=26mm,headheight=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,amsmath,amsthm,newtxmath}
+\usepackage{microtype,booktabs,xcolor,caption,fancyhdr,tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\definecolor{ink}{HTML}{152D41}
+\definecolor{blue}{HTML}{075F85}
+\definecolor{amber}{HTML}{A34B12}
+\usepackage[colorlinks,linkcolor=blue,citecolor=blue,urlcolor=blue,
+ pdftitle={Sharing Butterfly Outputs Across FFT Stages Under a Unit-Cost FMA Model}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\captionsetup{labelsep=period,font=small,labelfont={bf,color=ink},justification=raggedright,singlelinecheck=false}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textsc{Sharing butterfly outputs across FFT stages}}
+\fancyhead[R]{\small\textcolor{blue}{Unit-cost FMA model}}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\setlength{\parindent}{1.15em}
+\setlength{\emergencystretch}{1.2em}
+\raggedbottom
+\allowdisplaybreaks[1]
+\clubpenalty=5000
+\widowpenalty=5000
+\input{figures-data}
+\begin{document}
+\thispagestyle{plain}
+\noindent\textcolor{blue}{\small\sffamily\bfseries RESEARCH DRAFT}\hfill
+{\small 27 December 2026}\par
+\vspace{7mm}
+\noindent{\color{ink}\fontsize{24}{27}\selectfont\bfseries
+Sharing Butterfly Outputs Across FFT Stages\\[2pt] Under a Unit-Cost FMA Model\par}
+\vspace{5mm}
+\begin{abstract}
+\noindent
+A pair of odd subtransforms in a conjugate-pair FFT normally returns
+two complete arrays. We retain complementary halves of their final
+butterflies. Each sum can then share work with a neighboring sum, and
+one temporary serves two real rotations at each nonzero frequency.
+For the full complex DFT of length $N=2^m$, this gives a merge cost
+of $7N/2+O(1)$ and a total of $(7/3)N\log_2 N+O(N)$ real operations
+when a fused multiply-add costs one. We give the recurrence, an
+elementary proof of the leading term and a finite refinement to
+22,240 operations at 1,024 points. The conventional FLOP coefficient
+is $9/2$. We check the generated circuits independently and examine
+the numerical effect of cancellation. Separate tiled plans trade
+arithmetic for locality. We select the fastest of four FFTW planning
+modes per length and layout. With the same two-lane plans on both
+processors, the median paired time ratio favors our implementation
+in \MacPaired{} of 38 cases on an Apple M3 Max and \IntelPaired{}
+on an Intel Core i9-9880H. AVX2 accelerates the 22,240-operation
+circuit on the i9, though the full circuit remains slower than
+FFTW on both machines.
+\end{abstract}
+
+\section{Which intermediate results must be returned?}
+A complex FFT can spend much of its arithmetic evaluating quantities
+that are consumed only in pairs. Consider two transforms $D$ and $G$
+of equal length. A parent may need $B=D+G$ and $C=D-G$, but if it
+already has $B$ and one of $D,G$, then $C$ is one affine correction
+away. If $C$ is used only inside a rotation, even that correction may
+be avoidable. The choice of which value survives must also be
+compatible with the work saved inside the children.
+
+This paper gives such a choice at every recursion level.
+Section~\ref{sec:construction} proves the arithmetic bound. The short
+proof uses only ordinary two- and four-point transforms. Specialized
+bases improve the linear term. Section~\ref{sec:checks} compares
+the choices explored during synthesis and explains the independent
+checks. Sections~\ref{sec:native} and~\ref{sec:results} ask how much
+of the construction is useful when execution time is the objective.
+
+\paragraph{Comparison with prior work.}
+Linzer and Feig~\cite{linzerfeig} give
+$((24m-16)N+18-2(-1)^m)/9$ operations in this model.
+Caprioli~\cite{caprioli} compares related split-radix operation counts.
+Conjugate phases, propagation of scales, and mechanical FMA rewrites
+have precedents~\cite{johnsonfrigo,voronenko}. In particular, the
+position of the sum and difference relative to the odd transforms
+already varies between Algorithms 2 and 3 of Alman and
+Rao~\cite{almanrao}.
+
+Moving the sums and differences before the odd transforms exposes
+Walsh transforms. At a node of size $n$, one Walsh layer acts on
+$n/2$ complex entries. Consequently the sum of $s\log_2 s$ over
+the resulting complex Walsh blocks of size $s$ is
+$N\log_2 N/3+O(N)$, by the same split recurrence used below.
+Sussman's real Walsh circuits~\cite{sussmanwht} cost
+$(3/4)s\log_2 s+O(s)$. Applying them to both coordinates gives a
+coefficient of $1/2$. The remaining rotations and final additions
+cost at most $3n$ per merge, contributing a coefficient of $2$.
+Thus $5/2$ follows directly from this combination.
+
+Our proposed improvement concerns the simultaneous compatibility
+of the two boundaries of the sum-and-difference stage at general
+angles. We make no claim of historical priority or optimality.
+The comparison is between explicit scalar circuits. Broader
+exact-arithmetic models already admit sub-$N\log N$ bounds, including
+the one discussed by Yao and Liu~\cite{liu}. Nor does our construction
+minimize conventional FLOPs.
+
+\input{construction}
+\input{evidence}
+\input{implementation}
+\input{results}
+\clearpage
+\input{references}
+\clearpage
+\appendix
+\input{timing}
+\end{document}

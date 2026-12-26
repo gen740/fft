@@ -1,0 +1,34 @@
+\subsection{Revisiting the 323-point case}
+The poor ratio at 323 points prompted a change of decomposition.
+For $N=AB$ with coprime odd factors between 3 and 31, use
+Good--Thomas indexing~\cite{good}. Write $a=A^{-1}\bmod B$ and $b=B^{-1}\bmod A$.
+For input index $J=sAa+Bj$ and output index $K=rBb+Aq$,
+\[
+ JK\equiv Bjr+Asq\pmod{AB}.
+\]
+Both maps are bijections, as reduction modulo $A$ and $B$ shows.
+Two short DFTs suffice without twiddles between them.
+Within each odd DFT the samples at $j$ and $-j$ share cosine
+and sine contributions. On this path SIMD lanes hold the real
+and imaginary coordinates of a single complex value.
+The 323-point kernel uses 3,050 additions or subtractions,
+610 multiplications and 9,762 FMAs, giving 13,422 operations
+and 23,184 FLOPs. These are standard identities implemented as
+an additional choice of plan.
+
+The follow-up used twelve selected odd products between 143 and 899.
+For $N=323$ on split inputs, the default plan and coprime plan took
+$\MacSplitProductPrior$ and $\MacSplitProductNew\,\mu$s on the M3 Max,
+and $\IntelSplitProductPrior$ and $\IntelSplitProductNew\,\mu$s on
+the i9. Each pair was timed again in one process. The fastest FFTW
+times were $\MacSplitProductBest$ and $\IntelSplitProductBest\,\mu$s,
+respectively. The paired ratio against FFTW exceeded one in
+\MacOddPaired{} of 24 cases on the M3 Max and \IntelOddPaired{} on
+the i9. The two CPUs used the same archived choices. A large
+duplicate-plan dispersion on the Mac (median \MacOddRepeat\%)
+limits the precision of those ratios.
+
+This is a targeted follow-up. We exclude these 24 cases from
+the original suite totals. The gain here comes from an established
+coprime decomposition and its implementation. The new path passed
+728 numerical checks across 182 ordered factorizations.

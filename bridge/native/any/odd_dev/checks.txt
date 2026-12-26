@@ -1,0 +1,1 @@
+checks=728 max_l2=3.9921e-16 fftw_direct=3.24828e-16

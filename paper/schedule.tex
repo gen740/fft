@@ -1,0 +1,63 @@
+\subsection{Register lifetimes at fixed arithmetic cost}
+\label{sec:schedule}
+
+Two 32-point circuits with 321 and 291 gates agree in their dependency
+pattern through row 225. Two instances of each fit in a four-lane prefix
+with distinct coefficients. Their tails use separate lane pairs.
+We also cut leaves after rows 45, 81 and 179 where applicable.
+Schedule S uses 90 blocks versus 60 in the earlier AVX2 schedule A.
+We favor final uses of FMA inputs so destinations can reuse their registers.
+Clang assigns the registers. The interleaved layout uses lane order
+$(0,2,1,3)$ at both ends to unpack within 128-bit halves.
+
+\clearpage
+\begin{table}[!htb]\centering\small
+\caption{Static counts for the strict build. Peak measures simultaneously
+live named values in a source block. Arithmetic counts instructions.
+Copies are full register moves. Shuffles exclude partial moves.
+Spill gives bytes of compiler-annotated
+spills plus reloads. The last two columns count vector-register memory
+operands, including scalar operations and explicit scratch traffic.}
+\label{tab:registers}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrrr@{}}
+\toprule
+Layout & & Peak & Arithmetic & Copies & Shuffles & Spill & Loads & Stores \\
+\midrule
+\RegisterRows
+\bottomrule\end{tabular*}
+\end{table}
+
+Fewer spills do not translate directly to fewer memory accesses.
+The cuts introduce explicit stores and reloads, and split data
+require more shuffles. All four kernels reach 16 live architectural
+SIMD registers. The strict build disables Clang's SLP vectorization
+for both kernels. We counted the lanes in the assembly used for linking
+and obtained exactly 4,262 additions or subtractions and 17,978 FMAs
+in each case. In a separate assembly emission with SLP enabled (Auto),
+Clang generated 16 additional
+addition or subtraction lanes for A in both layouts and 16 and 27
+for S, respectively. In all cases the source circuit is unchanged.
+
+\begin{table}[!htb]\centering\small
+\caption{Five runs on logical CPU 6 of the i9 with fresh FFTW plans.
+A, S and the fastest FFTW mode F give pooled medians in $\mu$s.
+A/S is the median of 135 paired time ratios. The range covers five
+within-run medians. Each run uses three inputs and nine rounds per
+input, reversing the previous order on alternate rounds.}
+\label{tab:schedule}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrlrr@{}}
+\toprule
+Build & Layout & A & S & F & FFTW mode & A/S & Range \\
+\midrule
+\ScheduleRows
+\bottomrule\end{tabular*}
+\end{table}
+
+In the strict build S was faster than A in 135 of 135 split pairs and
+118 of 135 interleaved pairs. One interleaved run was nearly tied.
+Both kernels matched the scalar program on all 2,048 coordinate inputs
+and 12 random inputs in each layout, ignoring signed zero.
+The fastest FFTW median was about half that of S. These results
+concern one CPU and one problem size.

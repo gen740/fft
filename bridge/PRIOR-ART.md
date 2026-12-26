@@ -1,6 +1,8 @@
-# Related work and scope of the search (2026-12-26)
+# Prior work and scope
 
-The comparison covers unnormalized complex DFTs of power-of-two length. Each real addition, subtraction, multiplication or FMA costs one operation. Generating input-independent constants is excluded. The search covered the public web and arXiv full text, combining FFT with FMA, flaps, split radix, conjugate pair, Walsh, multiply-add, operation count and leading constant.
+The comparison covers unnormalized complex DFTs of power-of-two length. Each real addition, subtraction, multiplication or FMA costs one operation. Generating input-independent constants is excluded. The literature review on 26 December 2026 covered the public web and arXiv full text, combining FFT with FMA, flaps, split radix, conjugate pair, Walsh, multiply-add, operation count and leading constant.
+
+[Linzer and Feig (1993)](https://doi.org/10.1090/S0025-5718-1993-1159169-0) give the reference count $((24m-16)N+18-2(-1)^m)/9$ for $N=2^m$. Its leading coefficient is $8/3$. The [earlier circuit](BASE-CASES.md) adds several lower-order savings to the $5/2$ construction. It supplies the 23,120 and 2,463,044 entries in the [comparison table](../README.md).
 
 ## Known ingredients
 
@@ -12,6 +14,6 @@ The comparison covers unnormalized complex DFTs of power-of-two length. Each rea
 
 ## Limits of the priority claim
 
-The search found no matching scalar FMA construction that simultaneously fuses the final odd-branch stages, sums and differences, and general-angle rotations of a conjugate-pair FFT to reach $7n/2+O(1)$ operations per recursive merge and a leading coefficient at most $7/3$. The questions for novelty are which intermediates can be omitted simultaneously, how the wiring keeps signs and scales compatible at every length, and the resulting finite-length formulas. How directly these follow from known local identities remains open. The search did not exhaust patents, unindexed implementations or hardware synthesis literature. It establishes neither priority nor optimality.
+The [five-gate step](SHORT-PROOF.md) specifies how the two boundaries of the sum and difference stage can be used simultaneously. The search found no matching scalar FMA construction that simultaneously fuses the final odd-branch stages, sums and differences, and general-angle rotations of a conjugate-pair FFT to reach $7n/2+O(1)$ operations per recursive merge and a leading coefficient at most $7/3$. The questions for novelty are which intermediates can be omitted simultaneously, how the wiring keeps signs and scales compatible at every length, and the resulting finite-length formulas. How directly these follow from known local identities remains open. The search did not exhaust patents, unindexed implementations or hardware synthesis literature. It establishes neither priority nor optimality.
 
 In broader exact arithmetic models, results such as [Yao–Liu 2026](https://arxiv.org/abs/2611.01257) already give $O(n (\log n)^{1-\delta})$ on an exact complex arithmetic RAM supplied with roots of unity. The coefficient of this particular recursive circuit, unrestricted asymptotic complexity and measured CPU time are three separate metrics.

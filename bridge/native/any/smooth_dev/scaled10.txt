@@ -1,0 +1,56 @@
+// Absorb the preceding rotations into a 2-by-5 Good-Thomas codelet.
+// p=5 can hit cos(theta)=0 and always uses the full complex product.
+// Check the other eight divisors by integer arithmetic before specialization.
+struct Scaled10 {
+    V t[10],ratio[4],r,s,b1,b2,e1,e2,f1,f2,o1,o2,h1,h2;
+    static bool admissible(int l){
+        if(l>100)return false;
+        for(int p=1;p<10;++p)if(p!=5)
+            for(int k=0;k<l;++k)if((4*p*k)%(20*l)==10*l)return false;
+        return true;
+    }
+    Scaled10(int l,int k){
+        V w[10];
+        w[0]=w[5]=vdupq_n_f64(1.);
+        for(int p=1;p<10;++p){
+            auto z=Fast1024::coefficient(p,k,10*l);
+            if(p==5){t[0]=z.r;t[5]=z.i;}
+            else {w[p]=z.r;t[p]=z.i/z.r;}
+        }
+        for(int j=1;j<5;++j)ratio[j-1]=w[(2*j+5)%10]/w[2*j];
+        r=w[8]/w[2];s=w[6]/w[4];b1=w[2];b2=w[4];
+        constexpr double c=.30901699437494742410,d=-.80901699437494742410;
+        constexpr double h=.95105651629515357212,g=.61803398874989484820;
+        e1=b1*c;e2=b2*d;f1=b1*d;f2=b2*c;
+        o1=g*b2/b1;o2=g*b1/b2;
+        h1=h*b1;h2=h*b2;
+    }
+    static SM_INLINE Z fused(Z x,Z y,V c){
+        return {vfmaq_f64(x.r,y.r,c),vfmaq_f64(x.i,y.i,c)};
+    }
+    static SM_INLINE Z minus(Z x,Z y,V c){
+        return {vfmsq_f64(x.r,y.r,c),vfmsq_f64(x.i,y.i,c)};
+    }
+    SM_INLINE A<5> solve(Z x,Z a,Z u,Z v,Z b) const {
+        auto ab=fused(a,b,r),uv=fused(u,v,s);
+        auto da=times_i(minus(a,b,r)),du=times_i(minus(u,v,s));
+        auto y=fused(fused(x,ab,b1),uv,b2);
+        auto e=fused(fused(x,ab,e1),uv,e2),f=fused(fused(x,ab,f1),uv,f2);
+        auto o=fused(da,du,o1),p=minus(du,da,o2);
+        return {y,fused(e,o,h1),minus(f,p,h2),fused(f,p,h2),minus(e,o,h1)};
+    }
+    template<class Get> SM_INLINE A<10> run(Get get) const {
+        Z u[10];
+        u[0]=get(0);u[5]=rotate(get(5),{t[0],t[5]});
+        #pragma clang loop unroll(full)
+        for(int i=1;i<10;++i)if(i!=5){
+            auto x=get(i);
+            u[i]={vfmsq_f64(x.r,x.i,t[i]),vfmaq_f64(x.i,x.r,t[i])};
+        }
+        auto a=solve(add(u[0],u[5]),fused(u[2],u[7],ratio[0]),fused(u[4],u[9],ratio[1]),
+                     fused(u[6],u[1],ratio[2]),fused(u[8],u[3],ratio[3]));
+        auto b=solve(sub(u[0],u[5]),minus(u[2],u[7],ratio[0]),minus(u[4],u[9],ratio[1]),
+                     minus(u[6],u[1],ratio[2]),minus(u[8],u[3],ratio[3]));
+        return {a[0],b[1],a[2],b[3],a[4],b[0],a[1],b[2],a[3],b[4]};
+    }
+};

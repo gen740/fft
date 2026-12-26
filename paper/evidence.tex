@@ -1,0 +1,91 @@
+\section{Synthesis and independent verification}\label{sec:checks}
+
+\paragraph{Finite comparison.}
+For the six powers of two from 8 through 256, two bits per length
+control when to combine the odd children and how to pair rotations.
+The archived table records all 4,096 assignments, including the cost
+of the child interfaces. Four assignments attain the smallest total
+of 7,546 operations across these lengths. The first, 4065, places
+the Walsh operations early at 16 and 32 points and crosses the
+rotations at 64, 128 and 256. The generator repeats the last choice
+at larger sizes. The comparison is confined to this family.
+
+\begin{table}[htb]
+\centering\small
+\caption{Changing the representation at 1,024 points. Delaying the
+sums alone increases the count. The final two changes affect finite
+base cases. The last column measures the change from the first row.}
+\label{tab:ablate}
+\begin{tabular*}{.94\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+Schedule & Operations & Change\\\midrule
+Earlier Walsh-based circuit (Diamond) & 23,120 & 0\\
+Late sums, original coordinate grouping & 23,556 & $+436$\\
+Late sums with crossed rotations & 22,474 & $-646$\\
+Early sums at 16 and 32 & 22,324 & $-796$\\
+Also pair complementary angles at 32 (Bridge) & 22,240 & $-880$\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+At 1,024 points the earlier graph contained 3,077 unmatched candidate
+pairs. Of these, 912 had mismatched coefficients and one had reversed
+input order. These categories disappeared in the new graph, while
+2,164 unmatched pairs in the other two categories remained.
+A change of graph changes which candidates exist. On a common
+unfused cost of 25,488, the number of applied fusions rose from
+2,356 to 3,206, and the savings inside eight-point blocks rose
+from 12 to 42. The reduction is therefore $850+30=880$.
+Table~\ref{tab:counts} compares finite costs with the leading terms.
+
+\begin{table}[htb]\centering\small
+\caption{Full complex DFT counts. The last three columns describe
+the Bridge circuit. Each nonunit FMA contributes two conventional FLOPs.}
+\label{tab:counts}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrrrr@{}}
+\toprule
+$N$ & Linzer--Feig & Diamond & Bridge & Add/sub & FMA & FLOPs\\
+\midrule
+\CountRows
+\midrule
+$N\log_2 N$ coeff. & $8/3$ & $5/2$ & $7/3$ & $1/6$ & $13/6$ & $9/2$\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{Verification scope.}
+We chose the rule using lengths through 256, examined 512
+during development and evaluated the frozen rule through 65,536.
+This tests transfer within one transform family. The two target
+baseline counts were already known.
+A structural checker reconstructs the decompositions and validates
+the signed linear forms, coefficients, order and unit output scales
+at every dyadic length from 2 through 65,536. A separate checker
+reads just the straight-line program and compares the matrix over
+the cyclotomic field with the defining Fourier matrix.
+
+At $N=1{,}024$ a second exact matrix check covers all $4{,}194{,}304$
+real entries. Clear powers of two from the coefficients and reduce
+modulo $z^{512}+1$. For each of the primes $998244353$ and
+$1004535809$ the residual polynomial of degree less than 512
+vanishes at all 512 roots. Hence each integer coefficient is
+divisible by the product of the two primes. Propagating absolute
+coefficient-sum bounds under addition and multiplication gives
+a residual bound of $385{,}370{,}803{,}003{,}836{,}112$, smaller than
+that product. All residuals are zero. At 65,536 the certificate is
+structural, without direct expansion of the full matrix.
+
+\paragraph{Cancellation.}
+For $\eta=+1$, the difference $p-(1+t^2)a$ can be small compared
+with both inputs. Its rounding error is multiplied by $h/t$.
+In a separate experiment we reverted the fusion for small angles
+$2\pi l/2^a$ in reduced form satisfying $la^2<2^a$.
+At a size-$2^m$ node the number of such frequencies is
+$O(\sum_{a\le m}2^a/a^2)=O(2^m/m^2)$. Nodes of the same size
+have disjoint input sets. Summing over $m$ costs $O(N)$ extra
+gates. For ten test signals including impulses, tones and random
+vectors, the maximum observed relative $\ell_2$ discrepancy against
+double-precision vDSP at 65,536 points fell from $9.55\times 10^{-15}$
+to $6.40\times 10^{-16}$. The guarded circuit used 2,353,406 operations
+and 4,368,662 FLOPs. Neither observation gives a worst-case
+stability guarantee.

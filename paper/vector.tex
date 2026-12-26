@@ -1,0 +1,118 @@
+\subsection{Four-lane implementation on x86-64}
+We revisited the weak x86 results using four double-precision lanes
+per AVX2 vector. At 1,024 points the tiled implementation transposes
+four rows at a time, changing the lane index from input position
+to frequency. For interleaved data, unpacking preserves the order
+$(0,2,1,3)$ within each group of four. Applying that permutation to
+the transpose and the coefficient table eliminates a separate
+reordering pass. This implementation has the same arithmetic count
+as the two-lane tiled plan in Table~\ref{tab:small}.
+
+The enlarged menu also includes digit-reversed input schedules with a
+plain first radix of 4, 8 or 16 and later stages with explicit or
+absorbed rotations. For the scaled radix-4 stage let
+$d_p=\cos(p\theta)$ with $\theta=2\pi k/(4L)$ and $0\le k<L$
+for dyadic $L$. The two odd branches can form
+$x_p(1+i\tan(p\theta))$. Neither odd cosine vanishes, since that
+would require $pk/L$ to be an odd integer. Combining these branches
+with relative weight $d_3/d_1=4d_1^2-3$ then applying $d_1$ in the
+last butterflies restores both twiddles. Digit two receives a full
+rotation. The stage uses four additions, two products and 18 FMAs.
+
+\begin{table}[htb]\centering\small
+\caption{First AVX2 experiment on the i9. Columns 2L, 4L and F are median
+times in $\mu$s for the previous two-lane selection, the new selection
+and the fastest of four newly planned FFTW modes. The final two
+columns per layout give paired ratios $2\mathrm{L}/4\mathrm{L}$ and
+$\mathrm{F}/4\mathrm{L}$. The same process timed all methods.}
+\label{tab:avx}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrrrrrrrr@{}}
+\toprule
+&\multicolumn{5}{c}{Split}&\multicolumn{5}{c}{Interleaved}\\
+\cmidrule(lr){2-6}\cmidrule(l){7-11}
+$N$ & 2L & 4L & F & 2L/4L & F/4L & 2L & 4L & F & 2L/4L & F/4L\\
+\midrule
+\WideRows
+\bottomrule\end{tabular*}
+\end{table}
+
+The first AVX2 experiment evaluated \WideCandidates{} candidates
+over nine lengths and both layouts. All 18 saved plans used AVX2. The median paired improvement
+over the earlier selection ranged from \WideMinimum{} to
+\WideMaximum{} with geometric mean \WideGeo{}. Only the two
+257-point cases beat the best FFTW mode. Those use a 256-point
+Rader convolution. Both 1,024-point cases used the tiled plan. Elsewhere the decomposition could change as well.
+
+Separate instances of identical winning plans differed by as much
+as \WideOffset\% in paired median time. Taking the least favorable
+pair among all measured copies of the two plans in each case
+still favored the new selection in \WideConservative{} of 18 cases.
+This sensitivity check leaves the cause of the offsets open.
+On the i9 the numerical check exercised 49,848 plan-input pairs,
+including all 2,048 real coordinate vectors for each of 11 wide
+1,024-point plans in both layouts. Maximum relative $\ell_2$
+difference from FFTW was below $8.52\times10^{-16}$.
+
+\subsection{Fixed kernels for the Core i9-9880H}
+We then grouped the 1,024-point transform as $32\times32$,
+transposing within the first pass and finishing one row at a time.
+At 65,536 points, two passes of three stages use a $512\times128$
+factorization with a padded workspace. The second pass processes
+four vectors at a time for split data and two for interleaved data.
+The split and interleaved kernels use 31,744 and 30,208 operations
+at 1,024 points (39,936 and 41,216 FLOPs), respectively. Both use
+2,867,200 operations at 65,536 points (4,702,208 FLOPs).
+
+\begin{table}[htb]\centering\small
+\caption{Fixed i9 kernels, timed separately from Table~\ref{tab:avx}
+on fresh inputs. Times in $\mu$s for the earlier two-lane plan (2L),
+earlier AVX2 tile (A), tuned kernel (T) and fastest FFTW mode (F).
+Ratios are medians over 27 pairs in the same process.}
+\label{tab:tuned}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rlrrrrlrr@{}}
+\toprule
+$N$ & Layout & 2L & A & T & F & FFTW mode & 2L/T & F/T \\
+\midrule
+\TunedRows
+\bottomrule\end{tabular*}
+\end{table}
+
+Only the 65,536-point interleaved kernel beat the fastest FFTW
+mode by paired median (\TunedWins{} of 27 rounds). The split kernel trailed
+by about $0.5\%$. Both 1,024-point kernels improved on the earlier
+AVX2 tile but trailed FFTW. For the 65,536-point interleaved case,
+PATIENT and EXHAUSTIVE were virtually tied at \TunedPatient{} and
+\TunedExhaustive{}~$\mu$s. We kept the earlier two-lane plan as a
+control in each process. Two instances of that same plan differed
+by up to \TunedOffset\% in paired median time. Small margins in a
+single run should be interpreted cautiously.
+
+The new numerical checks covered 49,392
+plan-input pairs, including all coordinate impulses for each wide
+1,024-point plan. The maximum relative $\ell_2$ difference from
+FFTW was below $4.43\times10^{-16}$.
+
+\paragraph{Vectorizing the 22,240-gate circuit.}
+Within a single 1,024-point transform, the AVX2 implementation groups
+independent gates into 4,867 four-lane, 1,077 two-lane and 618 scalar
+operations. The 4,262 additions or subtractions and 17,978 FMAs still
+cost 40,218 FLOPs. Both layouts matched the scalar program on all
+2,048 coordinate vectors and 12 random inputs, ignoring the sign of zero.
+Table~\ref{tab:exact-avx} shows a speedup over the original implementation
+in both layouts. Flat and FFTW remained faster.
+
+\begin{table}[!htb]\centering\small
+\caption{Separate i9 run at 1,024 points. Median times in $\mu$s for the
+same circuit before (B) and after (A) AVX2 tuning, the $32\times32$ Flat
+kernel and the fastest FFTW mode (F). Ratios use 27 matched pairs.}
+\label{tab:exact-avx}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrlrr@{}}
+\toprule
+Layout & B & A & Flat & F & FFTW mode & B/A & F/A \\
+\midrule
+\ExactRows
+\bottomrule\end{tabular*}
+\end{table}

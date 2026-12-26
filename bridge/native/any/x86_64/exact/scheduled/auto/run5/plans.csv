@@ -1,0 +1,13 @@
+layout,method,plan,setup_ms
+split,estimate,FFTW,0.120423
+split,measure,FFTW,117.10665400000001
+split,patient,FFTW,563.28226700000005
+split,exhaustive,FFTW,5736.7484249999998
+split,avx,ExactAVX1024,0.00020100000000000001
+split,scheduled,Scheduled1024,4.1999999999999998e-05
+interleaved,estimate,FFTW,0.021849
+interleaved,measure,FFTW,103.462321
+interleaved,patient,FFTW,821.92445199999997
+interleaved,exhaustive,FFTW,12437.980951
+interleaved,avx,ExactAVX1024,0.000192
+interleaved,scheduled,Scheduled1024,4.1e-05

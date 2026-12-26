@@ -1,0 +1,7 @@
+n,layout,reference,rounds,median_us,reference_us,paired_speedup,wins,max_rel_l2_both_layouts
+1024,split,fftw_split,51,1.43102,1.75298,1.22543,51,2.936048783e-16
+1024,interleaved,fftw_interleaved,51,1.58748,1.73018,1.08952,51,2.936048783e-16
+1024,interleaved,fft_convert,51,1.58748,2.25402,1.39233,51,2.936048783e-16
+65536,split,fftw_split,51,282.41492,375.9375,1.36525,51,3.915077873e-16
+65536,interleaved,fftw_interleaved,51,263.47571,273.625,1.03465,42,3.915077873e-16
+65536,interleaved,fft_convert,51,263.47571,347.16667,1.30374,51,3.915077873e-16

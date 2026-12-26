@@ -1,0 +1,128 @@
+\section{Single-transform measurements}\label{sec:results}
+
+\paragraph{Protocol.}
+We timed one worker on an Apple M3 Max (macOS 27.3, Apple Clang 21)
+and an Intel Core i9-9880H (Linux, Clang 21). The C++ build used
+\texttt{-O3 -ffp-contract=off}, explicit FMAs and native CPU targeting.
+FFTW 3.3.11~\cite{fftw} was installed with NEON on the Mac and
+multiple x86 instruction sets on Linux. The i9 supports AVX2 and FMA3.
+Our first x86 port maps each two-double NEON vector onto 128-bit
+instructions. We reused the exact plan identifiers from the original
+Mac experiment on both hosts. This comparison measures portability of
+those decisions. It gives the two-lane port no opportunity to retune.
+
+Every method computes an out-of-place double-precision transform on
+the same aligned buffers with preserved input and natural-order output.
+FFTW uses its split guru interface with swapped components or its
+interleaved backward transform. We created ESTIMATE, MEASURE, PATIENT
+and EXHAUSTIVE plans in that order, clearing FFTW wisdom before each
+and imposing no time limit~\cite{flags}. We also included available
+vDSP transforms on macOS, with any layout conversions timed and the
+Accelerate thread limit set to one.
+
+Each length and layout ran in a fresh process. We used three test
+seeds disjoint from tuning, with nine shuffled rounds per seed.
+A sample consists of a warm-up followed by about 3~ms of repeated
+calls on the same input. Timing excludes planning, coefficient setup,
+warm-up and verification. For each case we chose the FFTW mode with
+the lowest median of 27 times. We then took the median of its 27
+paired time ratios to our method. This favors FFTW by selecting
+on the test data. A sensitivity check chooses the mode on the first
+seed and scores it on the remaining two. Rounds share a plan and
+are correlated. The suite includes development sizes and emphasizes
+powers of two.
+
+\begin{table}[htb]\centering\small
+\caption{How often each FFTW mode had the lowest execution median
+and its total planning time in seconds across 38 cases.
+Planning is excluded from the execution comparison.}
+\label{tab:modes}
+\begin{tabular*}{.96\linewidth}{@{\extracolsep{\fill}}llrrrr@{}}
+\toprule
+CPU & Quantity & Estimate & Measure & Patient & Exhaustive\\\midrule
+M3 Max & Fastest cases & \MacModes\\
+& Planning (s) & \MacSetup\\
+i9-9880H & Fastest cases & \IntelModes\\
+& Planning (s) & \IntelSetup\\
+\bottomrule\end{tabular*}
+\end{table}
+
+\paragraph{Results.}
+Table~\ref{tab:modes} shows why a single planner flag is an
+incomplete baseline. The second-fastest mode was within 1\% of
+the winner in \MacClose{} cases on the Mac and \IntelClose{} on the
+i9. Against PATIENT alone, our paired ratio exceeded one in
+\MacPatient{} and \IntelPatient{} cases. Against the winning mode,
+those counts were \MacPaired{} and \IntelPaired{}, respectively,
+with geometric mean ratios \MacGeo{} and \IntelGeo{}.
+Comparing marginal medians gives \MacLower{} and \IntelLower{}
+cases. Selecting the reference on the first seed gives \MacHeld{}
+and \IntelHeld{}. Including vDSP on the Mac yields \MacOutside{}
+paired wins. Figure~\ref{fig:speed} and Appendices~\ref{app:mac}
+and~\ref{app:intel} report individual cases.
+
+\input{speed-figure}
+
+\paragraph{Controls and load.}
+The reconstructed Diamond control uses earlier short transforms
+and explicit rotations in a similar planner. Our paired ratio against
+it exceeded one in \MacOld{} Mac cases and \IntelOld{} Intel cases.
+Some choices coincide, including the previous fixed API at 1,024
+and 65,536 points. At 257 points both families can exploit a
+256-point Rader convolution. A favorable ratio there cannot be
+attributed solely to the arithmetic construction.
+
+The ordered control and the selected plan had identical codes in
+\MacSame{} cases. These separate instances expose timing variation.
+For each such pair we computed the median absolute deviation of the
+27 time ratios, divided by their median. Across cases this statistic
+had a median of \MacRepeat\% on the Mac and \IntelRepeat\% on the i9.
+The worst cases reached \MacWorst\% and \IntelWorst\%. The geometric
+mean paired ordered-to-selected ratios were \MacOrdered{} and
+\IntelOrdered{}. Small differences give weak evidence of a real gain.
+
+The Mac requested interactive quality of service without affinity.
+The one-minute system load average ranged from \MacMinLoad{} to
+\MacMaxLoad{} during monitoring. The Linux worker ran on logical
+CPU 6. Over the recorded intervals, including planning between cases,
+its sibling averaged \SiblingBusy\% busy and other logical CPUs
+averaged \OtherBusy\%. Clock frequencies were free to vary.
+These diagnostics cannot isolate load from other differences
+in hardware, vector width, compilation or scheduling.
+
+A separate Mac run selected plans afresh and won \OnlinePaired{}
+of 38 paired comparisons. Its median duplicate-plan dispersion
+was \OnlineRepeat\%. We chose to replay the older selections after
+observing variation. The replay is a diagnostic with fresh inputs,
+not a preregistered independent replication.
+
+\paragraph{Numerical tests.}
+Across the original and odd-product four-mode experiments, the
+largest relative $\ell_2$ difference of a selected plan from FFTW
+ESTIMATE was $\MaxError$. The Mac sanitizer run covered 23,900
+plan-input pairs and the two-lane Linux check covered 2,088.
+The respective maxima were below $1.19\times10^{-15}$ and
+$8.52\times10^{-16}$. A compensated direct DFT checked the
+reference on every frequency through 1,024 and on 32 frequencies
+thereafter. These tests address finite precision separately from
+the exact circuit proofs.
+
+\input{followup}
+\input{vector}
+\input{schedule}
+
+\section{Conclusion}
+Returning complementary odd-child outputs makes two consecutive
+savings compatible and gives the $7/3$ coefficient. The finite
+formula also uses an equal-angle refinement and two short certificates.
+The direct implementation at 1,024 points illustrates the limits
+of operation counts as a predictor of runtime. SIMD scheduling,
+data layout and decomposition materially affect the outcome.
+Open questions include a rounding-error bound for guarded
+schedules and whether a different basis can reduce the merge cost.
+
+\paragraph{Reproducibility.}
+The source tree includes the circuit generator, independent checks,
+fixed CPU kernels, benchmark driver and raw timings.
+The build regenerates the tables from the archived trials.
+See \texttt{paper/README.md} for commands and dependencies.

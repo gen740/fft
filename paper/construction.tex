@@ -1,0 +1,281 @@
+\section{Sharing work across the odd transforms and the rotations}
+\label{sec:construction}
+
+Write $F_N$ for the unnormalized transform
+\[
+ (F_N x)_k=\sum_{j=0}^{N-1}x_j\exp(2\pi i jk/N),\qquad 0\le k<N .
+\]
+Each complex input consists of two independent real scalars. A real
+addition, subtraction, multiplication or fused multiply-add costs one.
+A gate may choose signed operands, so $\pm u\pm c v$ costs one for any
+precomputed real constant $c$. A \emph{scaled wire} denotes $c v$ by
+storing $v$ with a known coefficient $c$. This saves a multiplication
+only if every consumer can fold $c$ into its own multiplier. The root
+must return all $2N$ scalars at unit scale in natural order.
+We work over the reals, without rounding.
+
+\begin{theorem}\label{thm:fft}
+For $N=2^m$ with $m\ge4$, there is a circuit for $F_N$ with
+\begin{equation}\label{eq:count}
+ T_m=\left(\frac73m-\frac{233}{144}\right)N+\frac52+
+       \frac{19}{18}(-1)^m
+\end{equation}
+scalar gates. Counting each nonunit FMA as two operations gives
+$(9m/2-275/48)N+9/2+(-1)^m/6$ conventional FLOPs.
+\end{theorem}
+
+We first derive the leading coefficient with ordinary two- and
+four-point bases. A refinement at a single frequency of each large
+merge and two finite base circuits give the exact count in
+Theorem~\ref{thm:fft}.
+
+\subsection{The three transforms and their output pairs}
+
+Let $n=4r\ge8$ be a power of two. Use the conjugate-pair
+decomposition~\cite{johnsonfrigo,almanrao}
+\[
+ E=F_{2r}(x_{2j}),\qquad D=F_r(x_{4j+1}),\qquad
+ G=F_r(x_{4j-1}),
+\]
+with subscripts reduced modulo $n$. Fix $0\le k<r$, set
+$B=D_k+G_k$, $C=D_k-G_k$, and put
+$\alpha=\cos(2\pi k/n)$, $\beta=\sin(2\pi k/n)$.
+The odd phases are $\alpha\pm i\beta$. Increasing $k$ by $r$
+multiplies these phases by $i$ and $-i$, respectively. Thus
+\begin{equation}\label{eq:pairs}
+\begin{aligned}
+ P&=\alpha B+i\beta C,  & (X_k,X_{k+2r})&=(E_k+P,E_k-P),\\
+ Q&=-\beta B+i\alpha C, & (X_{k+r},X_{k+3r})&=(E_{k+r}+Q,E_{k+r}-Q).
+\end{aligned}
+\end{equation}
+These equations put the sum and difference after the two odd DFTs,
+as in Algorithm~2 of Alman and Rao~\cite{almanrao}.
+
+In the first construction, every pair of outputs half a transform
+apart ends in $U+V,U-V$ in each real coordinate. Here $U$ is a
+wire and $V$ may be a scaled wire. Both operands are available before
+the final gates. The two- and four-point DFTs have this property
+by the usual radix-two split, with costs $4$ and $16$.
+
+\paragraph{Keeping complementary outputs.}
+Take $0\le j<r/2$ and $j'=j+r/2$. In one real coordinate let the
+corresponding final pairs of $D$ and $G$ be $U_D\pm V_D$ and
+$U_G\pm V_G$. Compute only $D_j=U_D+V_D$ and $G_{j'}=U_G-V_G$.
+The two sums use three gates
+\begin{equation}\label{eq:children}
+ S=D_j+G_{j'},\qquad B_j=S+2V_G,\qquad B_{j'}=S-2V_D .
+\end{equation}
+Here $B_\ell=D_\ell+G_\ell$ in the chosen coordinate. Doubling a
+scale changes only a precomputed coefficient. Make the same choice
+in the other coordinate. At every frequency the retained complex
+value $K$ then satisfies
+\begin{equation}\label{eq:retained}
+ C=\epsilon(B-2K),\qquad
+ (K,\epsilon)=\begin{cases}
+ (D_k,-1),&k<r/2,\\
+ (G_k,+1),&k\ge r/2.
+ \end{cases}
+\end{equation}
+
+\paragraph{Sharing one value between two rotations.}
+At $k=0$, recover $C$ in two gates using~\eqref{eq:retained}.
+Then $P=B$ and $Q=iC$, with the sign and permutation incorporated
+in~\eqref{eq:pairs}. For $k>0$ set
+\[
+ h=\max(\alpha,\beta),\qquad t=\min(\alpha,\beta)/h,\qquad
+ \eta=\begin{cases}+1,&\alpha\ge\beta,\\-1,&\alpha<\beta.\end{cases}
+\]
+Here $0<t\le1$. Write $B=a+ib$, $C=c+id$, and $K=x+iy$.
+We have wires for $a,b,x,y$. Five gates suffice without forming
+$c$ or $d$.
+\begin{equation}\label{eq:five}
+\begin{aligned}
+ z&=\eta a-\epsilon t b,\\
+ p&=z+2\epsilon t y, & q&=\epsilon z-2\eta\epsilon x,\\
+ u&=p-\eta(1+t^2)a, & v&=q+(t+1/t)b .
+\end{aligned}
+\end{equation}
+Indeed, $c=\epsilon(a-2x)$ and $d=\epsilon(b-2y)$ give
+\[
+ p=\eta a-td,\qquad q=\eta c-tb,\qquad
+ u/t=-d-\eta ta,\qquad tv=b+\eta tc .
+\]
+Consequently
+\begin{equation}\label{eq:rotated}
+ (P,Q)=\begin{cases}
+ h\,(p+i t v,\ u/t+i q),&\eta=+1,\\
+ h\,(u/t-i q,\ p-i t v),&\eta=-1 .
+ \end{cases}
+\end{equation}
+The key choice is to compute the real coordinate of one rotation
+together with the imaginary coordinate of the other. Both $p$ and
+$q$ can then use $z$. The factors $h$, $ht$ and $h/t$ enter the
+eight final scalar gates of~\eqref{eq:pairs}. This restores the
+paired-output property for the next parent.
+\input{five}
+
+\paragraph{Leading coefficient.}
+Charge the three child DFTs at full cost. Across the two coordinates
+there are $r$ instances of~\eqref{eq:children}, each dropping two
+child gates and adding three. The merge therefore adds
+\[
+ r(3-2)+2+5(r-1)+8r=14r-3=\tfrac72 n-3 .
+\]
+Writing $L_m$ for the cost at $n=2^m$ yields
+\[
+ L_m=L_{m-1}+2L_{m-2}+\tfrac72 n-3
+     =\left(\tfrac73m-\tfrac{19}{18}\right)n+\tfrac32+
+       \tfrac1{18}(-1)^m ,
+ \qquad m\ge3 .
+\]
+The child contributions to $mn$ sum to $(m-3/2)n$, so the leading
+coefficient is $(7/2)/(3/2)=7/3$. This argument uses neither a
+search procedure nor a computer-verified base. It gives $22{,}814$
+gates at $n=1{,}024$.
+
+\subsection{Saving two more gates at the equal angle}
+
+The refinement must preserve the ability to omit half the outputs
+even when one operand of a final butterfly is itself omitted.
+Index a scalar pair of a length-$n$ transform by its lower frequency
+$j<n/2$ and coordinate, and denote its two values by $Y_+,Y_-$.
+
+\begin{lemma}\label{lem:paired}
+Suppose either sign $\delta\in\{+1,-1\}$ can be requested uniformly
+over the final pairs of each odd child. In each pair assume the
+unrequested side is a removable gate whose value satisfies
+\begin{equation}\label{eq:opposite}
+ Y_{-\delta}=\sigma Y_\delta+R ,
+\end{equation}
+where $R$ is one scaled wire available after all such gates are
+removed. If $\sigma\in\{+1,-1\}$ agrees across corresponding pairs
+of the two children independently of $\delta$, the two sums
+$B_j,B_{j'}$ still cost three gates per coordinate after the omissions.
+\end{lemma}
+\begin{proof}
+Request $+$ from $D$ and $-$ from $G$. Replace~\eqref{eq:children} by
+\[
+ S=D_j+\sigma G_{j'},\qquad B_j=S+R_G,\qquad B_{j'}=\sigma S+R_D .
+\]
+Substitution gives both sums in three gates and leaves the same
+$K$ in~\eqref{eq:retained}. For ordinary pairs $U\pm V$ take
+$\sigma=+1$ and $R=-2\delta V$. In that case~\eqref{eq:opposite}
+is an identity for the omitted output, whose original gate can
+simply be dropped.
+\end{proof}
+
+At $k=r/2$, $h=1/\sqrt{2}$, $t=1$ and $\eta=+1$.
+Equation~\eqref{eq:five} gives $u=p-2a$ and $v=q+2b$.
+The even-child outputs at $k,k+r$ are the pair at $r/2,3r/2$
+of the length-$2r$ transform. This pair comes from the $Q$ branch
+of its zero-angle merge. It is ordinary. In each coordinate write
+the pair as $E_+=U+V$, $E_-=U-V$.
+Let $Y^P_\delta=E_++\delta P$ and $Y^Q_\delta=E_-+\delta Q$
+in that coordinate, using the same requested sign in both pairs.
+
+\paragraph{Real coordinate.}
+Here $P_R=hp$ and $Q_R=h(p-2a)$. Omit $E_+$ and $u$. Compute
+\[
+ w=E_-+\delta hp,\qquad
+ Y^P_\delta=w+2V,\qquad Y^Q_\delta=w-2\delta ha .
+\]
+The opposite outputs are $Y^P_\delta-2\delta hp$ and
+$2E_{-}-Y^Q_\delta$.
+
+\paragraph{Imaginary coordinate.}
+Here $P_I=h(q+2b)$ and $Q_I=hq$. Omit $E_-$ and $v$. Compute
+\[
+ w=E_++\delta hq,\qquad
+ Y^P_\delta=w+2\delta hb,\qquad Y^Q_\delta=w-2V .
+\]
+The opposite outputs are $2E_{+}-Y^P_\delta$ and
+$Y^Q_\delta-2\delta hq$.
+
+In each coordinate two gates disappear and only $w$ is added.
+The signs $(\sigma_P,\sigma_Q)$ are $(+1,-1)$ in the real
+coordinate and $(-1,+1)$ in the imaginary coordinate, independent
+of $\delta$. Their corrections use only retained wires. All other
+pairs stay ordinary, including the pair the next parent needs
+from its even child. The dropped even-child gates cannot also be
+dropped by~\eqref{eq:children}, which acts only on odd children.
+Thus the parent again satisfies the hypotheses of
+Lemma~\ref{lem:paired}. At the root either sign can be chosen and
+all opposite outputs are emitted.
+
+\subsection{Finite bases and exact counts}
+
+\begin{proof}[Completion of the proof of Theorem~\ref{thm:fft}]
+We use finite straight-line programs for $n=16,32$. They put the
+sum and difference before the two odd subtransforms. At $n=32$ the
+odd frequencies of each eight-point subtransform are paired as
+$(1,7)$ and $(5,3)$, aligning complementary angles at the parent.
+Table~\ref{tab:bases} reports the two programs for each length,
+one for each choice of $\delta$. The counts are per program.
+
+\begin{table}[ht]
+\centering
+\caption{Finite certificates for the recurrence. The last two columns
+count removable gates and the subset of those that are unit additions.}
+\label{tab:bases}
+\begin{tabular}{rrrrrr}
+\toprule
+$n$ & Adds or subtracts & Nonunit FMAs & Total & Removable & Unit subset\\
+\midrule
+16 & 53  &  74 & 127 & 16 & 4\\
+32 & 105 & 218 & 323 & 32 & 4\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The finite part of the proof is reproducible by running
+\texttt{python3 -B proof\_steps.py -{}-bases} in \texttt{bridge/}.
+For each sign and size, the checker propagates the $2n$ input
+coordinates as linear forms in $\mathbb{Q}[z]/(z^{n/2}+1)$, with
+$z=e^{2\pi i/n}$. It compares all $4n^2$ entries with the real
+matrix of $F_n$. Separately it checks that the unrequested outputs
+are unused by all gates, that the exceptional pairs at $j=n/8,3n/8$
+obey~\eqref{eq:opposite} with the stated signs, and that every
+other pair uses the same two internal operands with opposite
+multiplier signs. This establishes the interface for both bases.
+
+The refined cost thus satisfies
+\begin{equation}\label{eq:refined}
+ T_m=T_{m-1}+2T_{m-2}+\tfrac72\,2^m-5
+ \qquad(m\ge6).
+\end{equation}
+Substituting $T_m=(am+b)2^m+d+e(-1)^m$ gives $3a/2=7/2$
+and $-2d=-5$. The two base values give~\eqref{eq:count}.
+
+For the conventional count let $A_m$ count gates with a multiplier
+of magnitude one. In every transform exactly the two zero-angle
+pairs in each coordinate have unit final multipliers. This holds
+in the bases and follows at larger sizes from the factors below.
+The $r$ shared child sums contribute $r$ unit gates.
+The two odd children lose four each, the zero-angle final
+butterflies add eight, and the equal-angle merge adds one through
+$z$ and removes two from the even child. Thus
+\[
+ A_m=A_{m-1}+2A_{m-2}+n/4-1,\qquad A_4=53,\quad A_5=105.
+\]
+To see that no other multipliers have magnitude one, the only
+borderline cases for unequal positive angles are $2t=1$,
+$2ht=1$ and $h/t=1$. The first would make $2\cos(4\pi k/n)=\pm6/5$
+a rational noninteger algebraic integer. The second would require
+a reduced angle of $\pi/6$. The third implies that $s=ht$ solves
+$s^2+s-1=0$, with a conjugate less than $-1$, whereas every
+conjugate of the sine of a dyadic angle lies in $[-1,1]$.
+Also $2h/t>1$, and doubled ordinary corrections at the two bases
+are checked explicitly. Solving gives
+$144 A_m=(24m+359)n+72+280(-1)^m$. Every other gate is an FMA,
+so the conventional cost is $2T_m-A_m$ as claimed.
+\end{proof}
+
+\paragraph{Relation to the generated circuits.}
+The proof specifies one consistent choice of retained sides.
+The generator also permits local choices through a six-bit rule
+in \texttt{rules.py}. These schedules can differ in their intermediate
+values. The argument above proves existence for every size, while
+exact verification of a generated schedule certifies that particular
+circuit. The identities do not imply numerical stability. For example,
+the subtraction in $u$ followed by a factor $h/t$ in
+\eqref{eq:rotated} can amplify rounding error at small angles.

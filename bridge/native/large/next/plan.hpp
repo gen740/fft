@@ -1,5 +1,6 @@
 #pragma once
 #include "../plan.hpp"
+#include "../../complex_io.hpp"
 namespace bridge65536::fused {
 using namespace tile;
 #include "../../tiled/kernels.hpp"
@@ -87,6 +88,7 @@ struct Plan {
     Stage<2,4096,C> last;
     alignas(128) Z panel[16][32*Row+8];
 
+    template<bool Packed=false>
     void apply(const double *__restrict r,const double *__restrict i,
                double *__restrict ro,double *__restrict io){
         for(int b=0;b<32;++b){
@@ -94,7 +96,9 @@ struct Plan {
             for(int o=0;o<128;++o){
                 int q=o/8,p=2*(o%8);
                 auto y=kernel<R,8>([&](int j){
-                    return load(r,i,p+16*(b+32*(q+16*j)));
+                    if constexpr(Packed)
+                        return abfft::interleaved::load<Z>(r,p+16*(b+32*(q+16*j)));
+                    else return load(r,i,p+16*(b+32*(q+16*j)));
                 });
                 #pragma clang loop unroll(full)
                 for(int k=0;k<8;k+=2){
@@ -131,7 +135,10 @@ struct Plan {
             }
             for(int v=0;v<16;++v){
                 #pragma clang loop unroll(full)
-                for(int j=0;j<64;++j)store(ro,io,v*4096+2*(base+j),rows[v][j]);
+                for(int j=0;j<64;++j){
+                    if constexpr(Packed) abfft::interleaved::store(ro,v*4096+2*(base+j),rows[v][j]);
+                    else store(ro,io,v*4096+2*(base+j),rows[v][j]);
+                }
             }
         }
     }

@@ -1,0 +1,3 @@
+split AVX1024 basis checks 22528
+interleaved AVX1024 basis checks 22528
+plan/input checks 49848, max rel L2 vs FFTW 8.51263e-16, FFTW vs compensated DFT 4.86666e-16

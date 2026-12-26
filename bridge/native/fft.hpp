@@ -13,5 +13,11 @@ public:
     void transform(const double* r,const double* i,double* out_r,double* out_i) {
         impl.apply(r,i,out_r,out_i);
     }
+    void transform_interleaved(const double* x,double* y) {
+        impl.apply<true>(x,nullptr,y,nullptr);
+    }
+    void transform(const std::complex<double>* x,std::complex<double>* y) {
+        transform_interleaved(reinterpret_cast<const double*>(x),reinterpret_cast<double*>(y));
+    }
 };
 }

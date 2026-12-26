@@ -1,0 +1,385 @@
+\newcommand{\CountRows}{
+16 & 144 & 128 & 127 & 53 & 74 & 201\\
+32 & 372 & 328 & 323 & 105 & 218 & 541\\
+128 & 2,164 & 1,932 & 1,885 & 467 & 1,418 & 3,303\\
+1,024 & 25,488 & 23,120 & 22,240 & 4,262 & 17,978 & 40,218\\
+4,096 & 123,792 & 112,972 & 108,064 & 18,406 & 89,658 & 197,722\\
+65,536 & 2,679,696 & 2,463,044 & 2,340,640 & 338,150 & 2,002,490 & 4,343,130\\}
+\newcommand{\MacPaired}{33}
+\newcommand{\MacLower}{33}
+\newcommand{\MacOutside}{33}
+\newcommand{\MacPatient}{34}
+\newcommand{\MacHeld}{33}
+\newcommand{\MacOld}{32}
+\newcommand{\MacSame}{37}
+\newcommand{\MacRepeat}{1.99}
+\newcommand{\MacWorst}{48.04}
+\newcommand{\MacSpread}{2.20}
+\newcommand{\MacOrdered}{1.008}
+\newcommand{\MacGeo}{1.163}
+\newcommand{\MacClose}{18}
+\newcommand{\MacModes}{2 & 6 & 15 & 15}
+\newcommand{\MacSetup}{0.005 & 3.301 & 52.687 & 243.405}
+\newcommand{\MacRows}{
+32 & 0.0226 & 0.0289 & 0.0305 & \textbf{0.0289} & 0.0305 & \textcolor{blue}{1.28} & 0.0259 & \textbf{0.0246} & 0.0247 & 0.0247 & 0.0266 & \textcolor{blue}{0.95}\\
+64 & 0.0451 & 0.0587 & \textbf{0.0555} & 0.0578 & 0.0585 & \textcolor{blue}{1.23} & 0.0551 & 0.0662 & 0.0639 & 0.0634 & \textbf{0.0599} & \textcolor{blue}{1.09}\\
+125 & 0.255 & 0.297 & 0.297 & 0.295 & \textbf{0.289} & \textcolor{blue}{1.13} & 0.270 & 0.220 & 0.216 & \textbf{0.209} & 0.210 & \textcolor{blue}{0.78}\\
+128 & 0.116 & 0.154 & 0.148 & \textbf{0.146} & 0.148 & \textcolor{blue}{1.26} & 0.139 & 0.160 & \textbf{0.146} & 0.155 & 0.168 & \textcolor{blue}{1.04}\\
+256 & 0.291 & 0.368 & 0.370 & \textbf{0.346} & 0.352 & \textcolor{blue}{1.16} & 0.347 & 0.446 & 0.341 & 0.357 & \textbf{0.341} & \textcolor{blue}{0.98}\\
+257 & 1.003 & 3.082 & 2.781 & 2.771 & \textbf{2.755} & \textcolor{blue}{2.76} & 0.948 & 3.035 & \textbf{2.775} & 2.966 & 2.790 & \textcolor{blue}{2.95}\\
+323 & 3.953 & \textbf{1.902} & 1.918 & 1.968 & 1.945 & \textcolor{blue}{0.49} & 3.660 & 1.849 & 1.851 & 1.852 & \textbf{1.849} & \textcolor{blue}{0.50}\\
+509 & 4.470 & 5.703 & 4.506 & \textbf{4.486} & 4.525 & \textcolor{blue}{1.01} & 4.482 & 5.863 & 4.820 & \textbf{4.693} & 4.701 & \textcolor{blue}{1.05}\\
+512 & 0.603 & 0.918 & 0.773 & \textbf{0.727} & 0.794 & \textcolor{blue}{1.21} & 0.706 & 0.830 & \textbf{0.725} & 0.738 & 0.748 & \textcolor{blue}{1.03}\\
+1,000 & 1.494 & 3.680 & 3.226 & 3.065 & \textbf{3.036} & \textcolor{blue}{2.03} & 1.693 & 2.827 & 1.952 & 1.861 & \textbf{1.846} & \textcolor{blue}{1.09}\\
+1,009 & 8.820 & 16.59 & 13.19 & \textbf{12.74} & 14.13 & \textcolor{blue}{1.45} & 8.805 & 16.53 & 13.17 & 13.08 & \textbf{12.64} & \textcolor{blue}{1.44}\\
+1,024 & 1.329 & 2.109 & 1.808 & 1.621 & \textbf{1.620} & \textcolor{blue}{1.22} & 1.511 & 1.868 & 1.716 & \textbf{1.636} & 1.777 & \textcolor{blue}{1.09}\\
+1,536 & 2.460 & 3.455 & 3.040 & \textbf{2.894} & 3.038 & \textcolor{blue}{1.20} & 2.555 & 3.166 & 2.704 & \textbf{2.704} & 2.711 & \textcolor{blue}{1.06}\\
+2,048 & 3.405 & 4.321 & 4.024 & 3.767 & \textbf{3.743} & \textcolor{blue}{1.10} & 3.607 & 4.035 & 3.819 & 3.821 & \textbf{3.814} & \textcolor{blue}{1.06}\\
+4,096 & 8.554 & 10.73 & 9.969 & \textbf{9.233} & 9.422 & \textcolor{blue}{1.08} & 8.185 & 9.589 & 9.020 & \textbf{8.844} & 9.211 & \textcolor{blue}{1.08}\\
+8,192 & 21.52 & 31.60 & 28.65 & 27.45 & \textbf{27.29} & \textcolor{blue}{1.28} & 20.65 & 24.46 & 26.67 & \textbf{22.04} & 22.48 & \textcolor{blue}{1.06}\\
+16,384 & 50.23 & 132.14 & 81.22 & 79.60 & \textbf{73.57} & \textcolor{blue}{1.44} & 50.87 & 125.45 & 63.39 & 57.94 & \textbf{54.62} & \textcolor{blue}{1.10}\\
+32,768 & 115.45 & 383.71 & 188.96 & 188.59 & \textbf{173.54} & \textcolor{blue}{1.52} & 107.61 & 293.25 & \textbf{116.81} & 121.31 & 120.73 & \textcolor{blue}{1.08}\\
+65,536 & 266.25 & 830.57 & 379.68 & \textbf{370.10} & 389.40 & \textcolor{blue}{1.38} & 269.61 & 674.56 & \textbf{278.21} & 282.24 & 292.41 & \textcolor{blue}{1.06}\\}
+\newcommand{\MacOddPaired}{24}
+\newcommand{\MacOddLower}{24}
+\newcommand{\MacOddOutside}{24}
+\newcommand{\MacOddPatient}{24}
+\newcommand{\MacOddHeld}{24}
+\newcommand{\MacOddOld}{24}
+\newcommand{\MacOddSame}{24}
+\newcommand{\MacOddRepeat}{12.00}
+\newcommand{\MacOddWorst}{61.76}
+\newcommand{\MacOddSpread}{4.59}
+\newcommand{\MacOddOrdered}{0.996}
+\newcommand{\MacOddGeo}{2.032}
+\newcommand{\MacOddClose}{20}
+\newcommand{\MacOddModes}{9 & 8 & 3 & 4}
+\newcommand{\MacOddSetup}{0.010 & 0.082 & 0.243 & 5.413}
+\newcommand{\MacOddRows}{
+143 & 0.268 & 0.507 & 0.507 & 0.507 & \textbf{0.507} & \textcolor{blue}{1.89} & 0.257 & \textbf{0.288} & 0.290 & 0.306 & 0.289 & \textcolor{blue}{1.12}\\
+221 & 0.659 & 1.036 & 1.241 & \textbf{1.035} & 1.044 & \textcolor{blue}{2.09} & 0.476 & 0.913 & 0.907 & 0.913 & \textbf{0.906} & \textcolor{blue}{1.90}\\
+247 & 0.583 & 1.243 & \textbf{1.207} & 1.354 & 1.209 & \textcolor{blue}{2.05} & 0.636 & 1.067 & \textbf{1.066} & 1.067 & 1.067 & \textcolor{blue}{1.68}\\
+299 & 0.816 & \textbf{1.593} & 1.603 & 1.595 & 1.596 & \textcolor{blue}{1.95} & 0.801 & 1.443 & \textbf{1.425} & 1.641 & 1.430 & \textcolor{blue}{1.78}\\
+323 & 1.027 & 2.161 & 2.172 & \textbf{2.161} & 2.772 & \textcolor{blue}{2.43} & 1.000 & \textbf{2.201} & 2.205 & 2.213 & 2.202 & \textcolor{blue}{2.51}\\
+391 & 1.189 & 2.667 & 2.699 & 2.666 & \textbf{2.665} & \textcolor{blue}{2.24} & 1.111 & 2.714 & \textbf{2.713} & 2.855 & 2.714 & \textcolor{blue}{2.44}\\
+437 & 1.366 & 3.099 & \textbf{3.072} & 3.073 & 3.075 & \textcolor{blue}{2.25} & 1.300 & \textbf{3.126} & 3.128 & 3.130 & 3.129 & \textcolor{blue}{2.41}\\
+493 & 2.280 & \textbf{3.925} & 4.114 & 3.926 & 4.111 & \textcolor{blue}{2.08} & 1.877 & 4.809 & \textbf{3.998} & 4.288 & 4.359 & \textcolor{blue}{2.19}\\
+551 & 2.284 & \textbf{5.289} & 5.662 & 5.458 & 5.299 & \textcolor{blue}{2.31} & 2.108 & 4.869 & \textbf{4.560} & 4.573 & 4.577 & \textcolor{blue}{2.16}\\
+667 & 2.909 & \textbf{5.735} & 6.219 & 5.742 & 5.749 & \textcolor{blue}{1.97} & 2.815 & 6.377 & 6.187 & \textbf{5.836} & 6.115 & \textcolor{blue}{2.08}\\
+713 & 3.445 & \textbf{6.838} & 7.621 & 7.219 & 6.920 & \textcolor{blue}{1.99} & 3.209 & \textbf{6.442} & 6.642 & 6.799 & 6.571 & \textcolor{blue}{2.04}\\
+899 & 4.870 & 9.460 & \textbf{9.014} & 9.015 & 9.158 & \textcolor{blue}{1.87} & 4.782 & 9.115 & 11.85 & 9.112 & \textbf{9.104} & \textcolor{blue}{1.90}\\}
+\newcommand{\MacSplitSmallNew}{1.329}
+\newcommand{\MacSplitSmallBest}{1.620}
+\newcommand{\MacSplitSmallExact}{2.141}
+\newcommand{\MacSplitSmallRatio}{1.220}
+\newcommand{\MacSplitSmallMode}{EXHAUSTIVE}
+\newcommand{\MacSplitBigNew}{266.25}
+\newcommand{\MacSplitBigBest}{370.10}
+\newcommand{\MacSplitBigRatio}{1.376}
+\newcommand{\MacSplitBigMode}{PATIENT}
+\newcommand{\MacSplitProductNew}{1.027}
+\newcommand{\MacSplitProductBest}{2.161}
+\newcommand{\MacSplitProductPrior}{5.302}
+\newcommand{\MacSplitProductRatio}{2.433}
+\newcommand{\MacSplitProductMode}{PATIENT}
+\newcommand{\MacPackedSmallNew}{1.511}
+\newcommand{\MacPackedSmallBest}{1.636}
+\newcommand{\MacPackedSmallExact}{2.639}
+\newcommand{\MacPackedSmallRatio}{1.086}
+\newcommand{\MacPackedSmallMode}{PATIENT}
+\newcommand{\MacPackedBigNew}{269.61}
+\newcommand{\MacPackedBigBest}{278.21}
+\newcommand{\MacPackedBigRatio}{1.065}
+\newcommand{\MacPackedBigMode}{MEASURE}
+\newcommand{\MacPackedProductNew}{1.000}
+\newcommand{\MacPackedProductBest}{2.201}
+\newcommand{\MacPackedProductPrior}{4.354}
+\newcommand{\MacPackedProductRatio}{2.511}
+\newcommand{\MacPackedProductMode}{ESTIMATE}
+\newcommand{\IntelPaired}{6}
+\newcommand{\IntelLower}{6}
+\newcommand{\IntelOutside}{6}
+\newcommand{\IntelPatient}{6}
+\newcommand{\IntelHeld}{6}
+\newcommand{\IntelOld}{18}
+\newcommand{\IntelSame}{37}
+\newcommand{\IntelRepeat}{0.31}
+\newcommand{\IntelWorst}{16.22}
+\newcommand{\IntelSpread}{0.30}
+\newcommand{\IntelOrdered}{1.003}
+\newcommand{\IntelGeo}{0.675}
+\newcommand{\IntelClose}{22}
+\newcommand{\IntelModes}{0 & 7 & 19 & 12}
+\newcommand{\IntelSetup}{0.010 & 11.537 & 126.918 & 837.365}
+\newcommand{\IntelRows}{
+32 & 0.0340 & 0.0396 & 0.0317 & 0.0323 & \textbf{0.0316} & \textcolor{blue}{0.93} & 0.0385 & 0.0333 & 0.0330 & 0.0330 & \textbf{0.0328} & \textcolor{blue}{0.86}\\
+64 & 0.0768 & 0.102 & \textbf{0.0621} & 0.0668 & 0.0772 & \textcolor{blue}{0.80} & 0.0899 & 0.113 & \textbf{0.0574} & 0.0602 & 0.0599 & \textcolor{blue}{0.64}\\
+125 & 0.461 & 0.621 & 0.618 & \textbf{0.608} & 0.632 & \textcolor{blue}{1.31} & 0.498 & 0.349 & \textbf{0.275} & 0.278 & 0.276 & \textcolor{blue}{0.56}\\
+128 & 0.184 & 0.191 & 0.116 & \textbf{0.114} & 0.116 & \textcolor{blue}{0.62} & 0.215 & 0.237 & 0.123 & \textbf{0.119} & 0.122 & \textcolor{blue}{0.56}\\
+256 & 0.472 & 0.442 & \textbf{0.252} & 0.253 & 0.259 & \textcolor{blue}{0.53} & 0.504 & 0.538 & 0.280 & \textbf{0.257} & 0.260 & \textcolor{blue}{0.51}\\
+257 & 1.497 & 7.343 & 3.123 & \textbf{3.118} & 3.159 & \textcolor{blue}{2.08} & 1.528 & 6.931 & 3.229 & \textbf{3.123} & 3.137 & \textcolor{blue}{2.04}\\
+323 & 7.401 & 3.590 & 3.622 & 3.609 & \textbf{3.556} & \textcolor{blue}{0.47} & 7.295 & 3.586 & 3.600 & \textbf{3.581} & 3.586 & \textcolor{blue}{0.49}\\
+509 & 8.021 & 7.945 & \textbf{5.188} & 5.383 & 5.209 & \textcolor{blue}{0.65} & 7.962 & 7.788 & \textbf{5.222} & 5.259 & 5.232 & \textcolor{blue}{0.66}\\
+512 & 0.978 & 0.988 & \textbf{0.548} & 0.556 & 0.557 & \textcolor{blue}{0.56} & 1.049 & 1.132 & 0.588 & 0.594 & \textbf{0.560} & \textcolor{blue}{0.53}\\
+1,000 & 2.873 & 5.090 & 4.933 & 4.742 & \textbf{4.655} & \textcolor{blue}{1.62} & 2.727 & 3.970 & 1.891 & \textbf{1.670} & 1.704 & \textcolor{blue}{0.61}\\
+1,009 & 15.38 & 24.22 & 17.43 & 16.92 & \textbf{16.85} & \textcolor{blue}{1.09} & 15.22 & 24.61 & 17.70 & 16.94 & \textbf{16.87} & \textcolor{blue}{1.11}\\
+1,024 & 2.576 & 2.422 & 1.350 & \textbf{1.339} & 1.351 & \textcolor{blue}{0.52} & 2.530 & 2.451 & 1.357 & 1.347 & \textbf{1.341} & \textcolor{blue}{0.53}\\
+1,536 & 5.437 & 5.089 & 3.674 & 3.663 & \textbf{3.576} & \textcolor{blue}{0.66} & 5.350 & 5.712 & 2.731 & \textbf{2.522} & 2.550 & \textcolor{blue}{0.47}\\
+2,048 & 7.250 & 6.218 & 3.849 & \textbf{3.482} & 3.574 & \textcolor{blue}{0.48} & 7.810 & 5.711 & 3.252 & \textbf{3.225} & 3.241 & \textcolor{blue}{0.41}\\
+4,096 & 19.68 & 23.39 & 13.03 & 9.515 & \textbf{9.322} & \textcolor{blue}{0.48} & 13.55 & 18.80 & 8.780 & \textbf{7.976} & 8.009 & \textcolor{blue}{0.59}\\
+8,192 & 35.39 & 51.61 & 30.69 & \textbf{21.71} & 21.71 & \textcolor{blue}{0.61} & 32.77 & 47.54 & 21.94 & \textbf{19.35} & 19.70 & \textcolor{blue}{0.59}\\
+16,384 & 85.28 & 144.89 & 82.58 & 53.28 & \textbf{52.89} & \textcolor{blue}{0.62} & 76.46 & 102.57 & 53.64 & \textbf{44.31} & 44.46 & \textcolor{blue}{0.58}\\
+32,768 & 188.56 & 318.13 & 198.25 & \textbf{115.75} & 115.95 & \textcolor{blue}{0.61} & 177.20 & 235.38 & 129.03 & 105.30 & \textbf{104.75} & \textcolor{blue}{0.59}\\
+65,536 & 420.20 & 707.78 & 406.13 & \textbf{250.07} & 253.18 & \textcolor{blue}{0.60} & 385.98 & 472.46 & 268.07 & \textbf{223.45} & 224.73 & \textcolor{blue}{0.58}\\}
+\newcommand{\IntelOddPaired}{24}
+\newcommand{\IntelOddLower}{24}
+\newcommand{\IntelOddOutside}{24}
+\newcommand{\IntelOddPatient}{24}
+\newcommand{\IntelOddHeld}{24}
+\newcommand{\IntelOddOld}{24}
+\newcommand{\IntelOddSame}{24}
+\newcommand{\IntelOddRepeat}{0.09}
+\newcommand{\IntelOddWorst}{3.74}
+\newcommand{\IntelOddSpread}{0.13}
+\newcommand{\IntelOddOrdered}{1.007}
+\newcommand{\IntelOddGeo}{1.960}
+\newcommand{\IntelOddClose}{24}
+\newcommand{\IntelOddModes}{4 & 7 & 9 & 4}
+\newcommand{\IntelOddSetup}{0.014 & 1.119 & 3.318 & 68.836}
+\newcommand{\IntelOddRows}{
+143 & 0.398 & 0.863 & 0.863 & \textbf{0.863} & 0.864 & \textcolor{blue}{2.17} & 0.355 & 0.474 & 0.409 & 0.410 & \textbf{0.408} & \textcolor{blue}{1.15}\\
+221 & 0.837 & 1.788 & \textbf{1.782} & 2.045 & 1.789 & \textcolor{blue}{2.13} & 0.810 & 1.564 & \textbf{1.546} & 1.548 & 1.553 & \textcolor{blue}{1.91}\\
+247 & 0.981 & 2.091 & \textbf{2.086} & 2.092 & 2.087 & \textcolor{blue}{2.13} & 1.033 & 1.836 & 1.803 & \textbf{1.797} & 1.799 & \textcolor{blue}{1.74}\\
+299 & 1.470 & 2.925 & 2.927 & \textbf{2.908} & 2.909 & \textcolor{blue}{1.98} & 1.373 & 2.497 & 2.454 & 2.453 & \textbf{2.451} & \textcolor{blue}{1.79}\\
+323 & 1.552 & 3.456 & \textbf{3.455} & 3.455 & 3.456 & \textcolor{blue}{2.23} & 1.490 & 3.585 & 3.584 & \textbf{3.579} & 3.584 & \textcolor{blue}{2.40}\\
+391 & 2.149 & 4.559 & \textbf{4.559} & 4.559 & 4.560 & \textcolor{blue}{2.12} & 2.104 & \textbf{4.709} & 4.733 & 4.714 & 4.715 & \textcolor{blue}{2.24}\\
+437 & 2.609 & 5.252 & 5.251 & \textbf{5.250} & 5.254 & \textcolor{blue}{2.01} & 2.597 & 5.444 & 5.444 & \textbf{5.441} & 5.445 & \textcolor{blue}{2.10}\\
+493 & 3.230 & 6.283 & \textbf{6.283} & 6.283 & 6.297 & \textcolor{blue}{1.95} & 3.111 & 6.516 & 6.499 & 6.499 & \textbf{6.497} & \textcolor{blue}{2.09}\\
+551 & 3.707 & \textbf{7.226} & 7.226 & 7.236 & 7.227 & \textcolor{blue}{1.95} & 3.671 & 7.464 & 7.475 & \textbf{7.463} & 7.466 & \textcolor{blue}{2.03}\\
+667 & 4.978 & \textbf{9.414} & 9.426 & 9.427 & 9.418 & \textcolor{blue}{1.89} & 4.975 & 9.729 & 9.714 & 9.702 & \textbf{9.701} & \textcolor{blue}{1.95}\\
+713 & 5.547 & 10.35 & \textbf{10.35} & 10.36 & 10.35 & \textcolor{blue}{1.87} & 5.392 & 10.67 & 10.66 & \textbf{10.65} & 10.66 & \textcolor{blue}{1.97}\\
+899 & 7.949 & \textbf{14.15} & 14.21 & 14.23 & 14.21 & \textcolor{blue}{1.77} & 7.719 & 14.54 & 14.55 & \textbf{14.49} & 14.53 & \textcolor{blue}{1.88}\\}
+\newcommand{\IntelSplitSmallNew}{2.576}
+\newcommand{\IntelSplitSmallBest}{1.339}
+\newcommand{\IntelSplitSmallExact}{4.251}
+\newcommand{\IntelSplitSmallRatio}{0.520}
+\newcommand{\IntelSplitSmallMode}{PATIENT}
+\newcommand{\IntelSplitBigNew}{420.20}
+\newcommand{\IntelSplitBigBest}{250.07}
+\newcommand{\IntelSplitBigRatio}{0.595}
+\newcommand{\IntelSplitBigMode}{PATIENT}
+\newcommand{\IntelSplitProductNew}{1.552}
+\newcommand{\IntelSplitProductBest}{3.455}
+\newcommand{\IntelSplitProductPrior}{7.625}
+\newcommand{\IntelSplitProductRatio}{2.226}
+\newcommand{\IntelSplitProductMode}{MEASURE}
+\newcommand{\IntelPackedSmallNew}{2.530}
+\newcommand{\IntelPackedSmallBest}{1.341}
+\newcommand{\IntelPackedSmallExact}{5.367}
+\newcommand{\IntelPackedSmallRatio}{0.531}
+\newcommand{\IntelPackedSmallMode}{EXHAUSTIVE}
+\newcommand{\IntelPackedBigNew}{385.98}
+\newcommand{\IntelPackedBigBest}{223.45}
+\newcommand{\IntelPackedBigRatio}{0.579}
+\newcommand{\IntelPackedBigMode}{PATIENT}
+\newcommand{\IntelPackedProductNew}{1.490}
+\newcommand{\IntelPackedProductBest}{3.579}
+\newcommand{\IntelPackedProductPrior}{7.679}
+\newcommand{\IntelPackedProductRatio}{2.403}
+\newcommand{\IntelPackedProductMode}{PATIENT}
+\newcommand{\OnlinePaired}{29}
+\newcommand{\OnlineLower}{28}
+\newcommand{\OnlineOutside}{29}
+\newcommand{\OnlinePatient}{30}
+\newcommand{\OnlineHeld}{28}
+\newcommand{\OnlineOld}{30}
+\newcommand{\OnlineSame}{35}
+\newcommand{\OnlineRepeat}{4.31}
+\newcommand{\OnlineWorst}{17.92}
+\newcommand{\OnlineSpread}{4.07}
+\newcommand{\OnlineOrdered}{0.996}
+\newcommand{\OnlineGeo}{1.123}
+\newcommand{\OnlineClose}{17}
+\newcommand{\OnlineModes}{2 & 11 & 13 & 12}
+\newcommand{\OnlineSetup}{0.005 & 3.592 & 51.817 & 212.943}
+\newcommand{\OnlineOddPaired}{24}
+\newcommand{\OnlineOddLower}{24}
+\newcommand{\OnlineOddOutside}{24}
+\newcommand{\OnlineOddPatient}{24}
+\newcommand{\OnlineOddHeld}{24}
+\newcommand{\OnlineOddOld}{24}
+\newcommand{\OnlineOddSame}{24}
+\newcommand{\OnlineOddRepeat}{1.64}
+\newcommand{\OnlineOddWorst}{5.10}
+\newcommand{\OnlineOddSpread}{1.78}
+\newcommand{\OnlineOddOrdered}{1.009}
+\newcommand{\OnlineOddGeo}{2.024}
+\newcommand{\OnlineOddClose}{24}
+\newcommand{\OnlineOddModes}{6 & 7 & 6 & 5}
+\newcommand{\OnlineOddSetup}{0.007 & 0.078 & 0.257 & 5.525}
+\newcommand{\OnlineSplitSmallNew}{1.330}
+\newcommand{\OnlineSplitSmallBest}{1.625}
+\newcommand{\OnlineSplitSmallRatio}{1.222}
+\newcommand{\OnlineSplitSmallMode}{EXHAUSTIVE}
+\newcommand{\OnlineSplitBigNew}{264.34}
+\newcommand{\OnlineSplitBigBest}{352.87}
+\newcommand{\OnlineSplitBigRatio}{1.318}
+\newcommand{\OnlineSplitBigMode}{EXHAUSTIVE}
+\newcommand{\OnlineSplitProductNew}{0.847}
+\newcommand{\OnlineSplitProductBest}{2.055}
+\newcommand{\OnlineSplitProductPrior}{4.126}
+\newcommand{\OnlineSplitProductRatio}{2.425}
+\newcommand{\OnlineSplitProductMode}{EXHAUSTIVE}
+\newcommand{\OnlinePackedSmallNew}{1.569}
+\newcommand{\OnlinePackedSmallBest}{1.685}
+\newcommand{\OnlinePackedSmallRatio}{1.087}
+\newcommand{\OnlinePackedSmallMode}{MEASURE}
+\newcommand{\OnlinePackedBigNew}{239.79}
+\newcommand{\OnlinePackedBigBest}{239.73}
+\newcommand{\OnlinePackedBigRatio}{1.001}
+\newcommand{\OnlinePackedBigMode}{PATIENT}
+\newcommand{\OnlinePackedProductNew}{0.820}
+\newcommand{\OnlinePackedProductBest}{2.092}
+\newcommand{\OnlinePackedProductPrior}{4.109}
+\newcommand{\OnlinePackedProductRatio}{2.553}
+\newcommand{\OnlinePackedProductMode}{MEASURE}
+\newcommand{\SpeedMarks}{
+\node[rotate=55,anchor=east,font=\scriptsize] at (0,.14) {32};
+\node[circle,draw=blue,fill=blue,inner sep=1.15pt] at (-0.16,1.277221) {};
+\node[rectangle,draw=blue,fill=white,inner sep=1.15pt] at (-0.16,0.954216) {};
+\node[circle,draw=amber,fill=amber,inner sep=1.15pt] at (0.16,0.931033) {};
+\node[rectangle,draw=amber,fill=white,inner sep=1.15pt] at (0.16,0.856435) {};
+\node[rotate=55,anchor=east,font=\scriptsize] at (1,.14) {64};
+\node[circle,draw=blue,fill=blue,inner sep=1.15pt] at (0.84,1.226532) {};
+\node[rectangle,draw=blue,fill=white,inner sep=1.15pt] at (0.84,1.085399) {};
+\node[circle,draw=amber,fill=amber,inner sep=1.15pt] at (1.16,0.803319) {};
+\node[rectangle,draw=amber,fill=white,inner sep=1.15pt] at (1.16,0.641815) {};
+\node[rotate=55,anchor=east,font=\scriptsize] at (2,.14) {125};
+\node[circle,draw=blue,fill=blue,inner sep=1.15pt] at (1.84,1.132971) {};
+\node[rectangle,draw=blue,fill=white,inner sep=1.15pt] at (1.84,0.775660) {};
+\node[circle,draw=amber,fill=amber,inner sep=1.15pt] at (2.16,1.305169) {};
+\node[rectangle,draw=amber,fill=white,inner sep=1.15pt] at (2.16,0.555381) {};
+\node[rotate=55,anchor=east,font=\scriptsize] at (3,.14) {128};
+\node[circle,draw=blue,fill=blue,inner sep=1.15pt] at (2.84,1.260633) {};
+\node[rectangle,draw=blue,fill=white,inner sep=1.15pt] at (2.84,1.043935) {};
+\node[circle,draw=amber,fill=amber,inner sep=1.15pt] at (3.16,0.615588) {};
+\node[rectangle,draw=amber,fill=white,inner sep=1.15pt] at (3.16,0.556630) {};
+\node[rotate=55,anchor=east,font=\scriptsize] at (4,.14) {256};
+\node[circle,draw=blue,fill=blue,inner sep=1.15pt] at (3.84,1.158731) {};
+\node[rectangle,draw=blue,fill=white,inner sep=1.15pt] at (3.84,0.977315) {};
+\node[circle,draw=amber,fill=amber,inner sep=1.15pt] at (4.16,0.532708) {};
+\node[rectangle,draw=amber,fill=white,inner sep=1.15pt] at (4.16,0.508879) {};
+\node[rotate=55,anchor=east,font=\scriptsize] at (5,.14) {257};
+\node[circle,draw=blue,fill=blue,inner sep=1.15pt] at (4.84,2.760575) {};
+\node[rectangle,draw=blue,fill=white,inner sep=1.15pt] at (4.84,2.946854) {};
+\node[circle,draw=amber,fill=amber,inner sep=1.15pt] at (5.16,2.083178) {};
+\node[rectangle,draw=amber,fill=white,inner sep=1.15pt] at (5.16,2.044470) {};
+\node[rotate=55,anchor=east,font=\scriptsize] at (6,.14) {323};
+\node[circle,draw=blue,fill=blue,inner sep=1.15pt] at (5.84,0.490854) {};
+\node[rectangle,draw=blue,fill=white,inner sep=1.15pt] at (5.84,0.503587) {};
+\node[circle,draw=amber,fill=amber,inner sep=1.15pt] at (6.16,0.468945) {};
+\node[rectangle,draw=amber,fill=white,inner sep=1.15pt] at (6.16,0.491126) {};
+\node[rotate=55,anchor=east,font=\scriptsize] at (7,.14) {509};
+\node[circle,draw=blue,fill=blue,inner sep=1.15pt] at (6.84,1.013615) {};
+\node[rectangle,draw=blue,fill=white,inner sep=1.15pt] at (6.84,1.048035) {};
+\node[circle,draw=amber,fill=amber,inner sep=1.15pt] at (7.16,0.647785) {};
+\node[rectangle,draw=amber,fill=white,inner sep=1.15pt] at (7.16,0.656711) {};
+\node[rotate=55,anchor=east,font=\scriptsize] at (8,.14) {512};
+\node[circle,draw=blue,fill=blue,inner sep=1.15pt] at (7.84,1.205399) {};
+\node[rectangle,draw=blue,fill=white,inner sep=1.15pt] at (7.84,1.027116) {};
+\node[circle,draw=amber,fill=amber,inner sep=1.15pt] at (8.16,0.561280) {};
+\node[rectangle,draw=amber,fill=white,inner sep=1.15pt] at (8.16,0.533776) {};
+\node[rotate=55,anchor=east,font=\scriptsize] at (9,.14) {1000};
+\node[circle,draw=blue,fill=blue,inner sep=1.15pt] at (8.84,2.032004) {};
+\node[rectangle,draw=blue,fill=white,inner sep=1.15pt] at (8.84,1.091241) {};
+\node[circle,draw=amber,fill=amber,inner sep=1.15pt] at (9.16,1.620151) {};
+\node[rectangle,draw=amber,fill=white,inner sep=1.15pt] at (9.16,0.611609) {};
+\node[rotate=55,anchor=east,font=\scriptsize] at (10,.14) {1009};
+\node[circle,draw=blue,fill=blue,inner sep=1.15pt] at (9.84,1.445942) {};
+\node[rectangle,draw=blue,fill=white,inner sep=1.15pt] at (9.84,1.436713) {};
+\node[circle,draw=amber,fill=amber,inner sep=1.15pt] at (10.16,1.094846) {};
+\node[rectangle,draw=amber,fill=white,inner sep=1.15pt] at (10.16,1.108390) {};
+\node[rotate=55,anchor=east,font=\scriptsize] at (11,.14) {1024};
+\node[circle,draw=blue,fill=blue,inner sep=1.15pt] at (10.84,1.220211) {};
+\node[rectangle,draw=blue,fill=white,inner sep=1.15pt] at (10.84,1.085800) {};
+\node[circle,draw=amber,fill=amber,inner sep=1.15pt] at (11.16,0.519521) {};
+\node[rectangle,draw=amber,fill=white,inner sep=1.15pt] at (11.16,0.530869) {};
+\node[rotate=55,anchor=east,font=\scriptsize] at (12,.14) {1536};
+\node[circle,draw=blue,fill=blue,inner sep=1.15pt] at (11.84,1.203272) {};
+\node[rectangle,draw=blue,fill=white,inner sep=1.15pt] at (11.84,1.060664) {};
+\node[circle,draw=amber,fill=amber,inner sep=1.15pt] at (12.16,0.658456) {};
+\node[rectangle,draw=amber,fill=white,inner sep=1.15pt] at (12.16,0.472856) {};
+\node[rotate=55,anchor=east,font=\scriptsize] at (13,.14) {2048};
+\node[circle,draw=blue,fill=blue,inner sep=1.15pt] at (12.84,1.101536) {};
+\node[rectangle,draw=blue,fill=white,inner sep=1.15pt] at (12.84,1.058623) {};
+\node[circle,draw=amber,fill=amber,inner sep=1.15pt] at (13.16,0.479950) {};
+\node[rectangle,draw=amber,fill=white,inner sep=1.15pt] at (13.16,0.412653) {};
+\node[rotate=55,anchor=east,font=\scriptsize] at (14,.14) {4096};
+\node[circle,draw=blue,fill=blue,inner sep=1.15pt] at (13.84,1.083488) {};
+\node[rectangle,draw=blue,fill=white,inner sep=1.15pt] at (13.84,1.079170) {};
+\node[circle,draw=amber,fill=amber,inner sep=1.15pt] at (14.16,0.483145) {};
+\node[rectangle,draw=amber,fill=white,inner sep=1.15pt] at (14.16,0.588531) {};
+\node[rotate=55,anchor=east,font=\scriptsize] at (15,.14) {8192};
+\node[circle,draw=blue,fill=blue,inner sep=1.15pt] at (14.84,1.275930) {};
+\node[rectangle,draw=blue,fill=white,inner sep=1.15pt] at (14.84,1.058680) {};
+\node[circle,draw=amber,fill=amber,inner sep=1.15pt] at (15.16,0.613379) {};
+\node[rectangle,draw=amber,fill=white,inner sep=1.15pt] at (15.16,0.590463) {};
+\node[rotate=55,anchor=east,font=\scriptsize] at (16,.14) {16384};
+\node[circle,draw=blue,fill=blue,inner sep=1.15pt] at (15.84,1.444551) {};
+\node[rectangle,draw=blue,fill=white,inner sep=1.15pt] at (15.84,1.104449) {};
+\node[circle,draw=amber,fill=amber,inner sep=1.15pt] at (16.16,0.615848) {};
+\node[rectangle,draw=amber,fill=white,inner sep=1.15pt] at (16.16,0.580511) {};
+\node[rotate=55,anchor=east,font=\scriptsize] at (17,.14) {32768};
+\node[circle,draw=blue,fill=blue,inner sep=1.15pt] at (16.84,1.515472) {};
+\node[rectangle,draw=blue,fill=white,inner sep=1.15pt] at (16.84,1.083628) {};
+\node[circle,draw=amber,fill=amber,inner sep=1.15pt] at (17.16,0.613700) {};
+\node[rectangle,draw=amber,fill=white,inner sep=1.15pt] at (17.16,0.591059) {};
+\node[rotate=55,anchor=east,font=\scriptsize] at (18,.14) {65536};
+\node[circle,draw=blue,fill=blue,inner sep=1.15pt] at (17.84,1.376079) {};
+\node[rectangle,draw=blue,fill=white,inner sep=1.15pt] at (17.84,1.064934) {};
+\node[circle,draw=amber,fill=amber,inner sep=1.15pt] at (18.16,0.595176) {};
+\node[rectangle,draw=amber,fill=white,inner sep=1.15pt] at (18.16,0.578690) {};}
+\newcommand{\MaxError}{8.56\times 10^{-16}}
+\newcommand{\MacMinLoad}{14.4}
+\newcommand{\MacMaxLoad}{61.3}
+\newcommand{\SiblingBusy}{0.02}
+\newcommand{\OtherBusy}{0.06}
+\newcommand{\WideRows}{
+64 & 0.0708 & 0.0625 & 0.0540 & 1.150 & 0.870 & 0.0888 & 0.0706 & 0.0581 & 1.259 & 0.823\\
+128 & 0.182 & 0.170 & 0.112 & 1.081 & 0.664 & 0.212 & 0.158 & 0.115 & 1.341 & 0.725\\
+256 & 0.455 & 0.295 & 0.247 & 1.556 & 0.843 & 0.478 & 0.328 & 0.247 & 1.487 & 0.763\\
+257 & 1.481 & 1.143 & 3.107 & 1.296 & 2.720 & 1.474 & 1.113 & 3.148 & 1.323 & 2.831\\
+509 & 8.507 & 6.806 & 5.219 & 1.250 & 0.767 & 7.881 & 6.858 & 5.197 & 1.149 & 0.758\\
+512 & 0.976 & 0.683 & 0.548 & 1.427 & 0.798 & 1.072 & 0.712 & 0.558 & 1.504 & 0.783\\
+1,024 & 2.596 & 1.713 & 1.341 & 1.515 & 0.784 & 2.524 & 1.656 & 1.334 & 1.523 & 0.805\\
+2,048 & 7.384 & 4.582 & 3.495 & 1.612 & 0.762 & 7.658 & 4.152 & 3.193 & 1.845 & 0.771\\
+4,096 & 18.95 & 11.23 & 9.390 & 1.688 & 0.836 & 13.51 & 9.777 & 8.240 & 1.382 & 0.843\\}
+\newcommand{\WideGeo}{1.397}
+\newcommand{\WideCases}{18}
+\newcommand{\WideMinimum}{1.081}
+\newcommand{\WideMaximum}{1.845}
+\newcommand{\WideOffset}{16.3}
+\newcommand{\WideConservative}{18}
+\newcommand{\WideCandidates}{438}
+\newcommand{\TunedWins}{26}
+\newcommand{\TunedPatient}{222.35}
+\newcommand{\TunedExhaustive}{222.33}
+\newcommand{\TunedOffset}{4.4}
+\newcommand{\TunedRows}{
+1,024 & Split & 2.586 & 1.676 & 1.479 & 1.341 & Exhaustive & 1.741 & 0.898\\
+1,024 & Interleaved & 2.531 & 1.665 & 1.420 & 1.320 & Patient & 1.785 & 0.931\\
+65,536 & Split & 421.86 & --- & 250.49 & 249.33 & Exhaustive & 1.685 & 0.995\\
+65,536 & Interleaved & 385.60 & --- & 215.49 & 222.33 & Exhaustive & 1.790 & 1.032\\}
+\newcommand{\ExactRows}{
+Split & 4.150 & 2.659 & 1.474 & 1.336 & Exhaustive & 1.561 & 0.503\\
+Interleaved & 5.569 & 2.734 & 1.453 & 1.331 & Measure & 2.025 & 0.485\\}
+\newcommand{\RegisterRows}{
+Split & A & 67 & 6562 & 1137 & 806 & 58000 & 8444 & 3528\\
+Split & S & 18 & 6337 & 887 & 866 & 6208 & 8217 & 3116\\
+Interleaved & A & 71 & 6562 & 1188 & 2580 & 69176 & 9746 & 3677\\
+Interleaved & S & 18 & 6337 & 959 & 1704 & 32768 & 8707 & 3537\\}
+\newcommand{\ScheduleRows}{
+Strict & Split & 2.750 & 2.543 & 1.343 & Patient & 1.081 & 1.068--1.100\\
+Strict & Interleaved & 2.817 & 2.635 & 1.325 & Exhaustive & 1.054 & 1.001--1.068\\
+Auto & Split & 2.697 & 2.634 & 1.351 & Measure & 1.028 & 0.990--1.146\\
+Auto & Interleaved & 2.793 & 2.619 & 1.344 & Patient & 1.047 & 1.002--1.193\\}

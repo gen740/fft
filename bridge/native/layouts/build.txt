@@ -1,0 +1,11 @@
+Apple clang version 21.0.0 (clang-2100.5.3.3)
+-std=c++20 -O3 -mcpu=native -ffp-contract=off
+fftw-3.3.11-neon / clang -O3 -fomit-frame-pointer -mtune=generic -fstrict-aliasing
+N=1024: layouts agree on 2048 basis inputs and 3 random vectors
+N=65536: layouts agree on 20 basis inputs and 3 random vectors
+fftw-3.3.11-neon / clang -O3 -fomit-frame-pointer -mtune=generic -fstrict-aliasing
+N=1024: layouts agree on 2048 basis inputs and 3 random vectors
+N=65536: layouts agree on 20 basis inputs and 3 random vectors
+fftw-3.3.11-neon / clang -O3 -fomit-frame-pointer -mtune=generic -fstrict-aliasing
+N=1024: layouts agree on 2048 basis inputs and 3 random vectors
+N=65536: layouts agree on 20 basis inputs and 3 random vectors

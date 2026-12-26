@@ -2,6 +2,13 @@
 
 This directory reproduces the fixed arithmetic construction independently of any search or training library. It contains a generator, an exact structural verifier, a second Fourier-matrix verifier, and archived circuits and results.
 
+For a first read, see the [short proof](SHORT-PROOF.md). It gives an elementary construction with the same leading coefficient and then explains the extra two savings at each large merge. The [full proof](PROOF.md) follows the particular orientations used by the generator.
+
+```sh
+python3 -B demo.py 1024
+python3 -B proof_steps.py --bases
+```
+
 ## Mathematical model and derivation
 
 Let $N=2^m$, and define the unnormalized transform by $X_k=\sum_j x_j e^{2\pi i jk/N}$. Complex inputs are pairs of independent real scalars. The cost unit is a scalar signed addition/subtraction, multiplication or fused multiply-add (FMA), with input-independent constants precomputed; no output scaling is omitted. Signed operands are permitted. This model does not count loads, stores, standalone machine negations, or SIMD instructions.
@@ -37,15 +44,29 @@ cmp "$work/counts.csv" results/counts.csv
 # Length 65,536 proof and circuit are regenerated in $work, not stored twice.
 python3 -B check.py "$work/65536.proof.gz"
 python3 -B matrix.py 1 2 3 4 5 6 7 8
-# Independent exact modular Fourier-matrix check; requires clang++.
+# Independent exact modular Fourier-matrix check; requires a C++ compiler. Set CXX to override clang++.
 python3 -B direct.py 32 1024
 ```
+
+The default demo uses a temporary file. For 1,024 points and below it compares every bin with a direct sum. At larger sizes it samples 34 bins and still verifies the full circuit structurally. A plain-text 65,536-point proof is about 162 MB.
 
 The structural verifier compares local expressions exactly and independently reconstructs the DFT decomposition. The matrix verifier uses a cyclotomic ring and does not rely on the recursive FFT specification. The 1,024-point modular check evaluates all roots in two prime fields and proves coefficient equality using an explicit integer numerator bound smaller than their product, rather than treating random fingerprints as proof. See [direct.csv](results/direct.csv). [counts.csv](results/counts.csv) includes the SHA-256 of each generated straight-line program.
 
 ## Numerical stability
 
 For the exact-count 65,536-point circuit, the maximum observed relative L2 error versus vDSP was 9.55e-15. A guarded version disabling small-angle fusions uses 2,353,406 operations and gives 6.40e-16 on these test inputs. These are observed errors, not worst-case bounds. [Raw numerical checks](results/accuracy.csv) and [guarded checks](results/guarded_error.csv). Native tiled performance and verification are documented [separately](native/README.md).
+
+On macOS, reproduce the accuracy tables in a fresh directory. Both scripts regenerate the omitted 65,536-point program when needed and compare its digest with the archive. Pass `--sizes 1024` for a smaller run, or `--circuits "$work"` if you already generated both compressed programs with `run.py --out`.
+
+```sh
+dest=$(mktemp -d)
+python3 -B replay.py --out "$dest"
+python3 -B guard_large.py --out "$dest"
+```
+
+## Fixed schedules
+
+The generator implements the [fixed rules](rules.py). In the separate [tiled FFT1024 benchmark](native/README.md), both methods evaluated 84 first-stage rotation masks and selected mask 4095. This tie gives no evidence of a selection advantage. The [timing experiments](native/any/REPRODUCE.md) compare the resulting implementations.
 
 ## Prior art
 

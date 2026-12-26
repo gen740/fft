@@ -1,0 +1,27 @@
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=Latex,font=\small,
+ gate/.style={draw=blue,line width=.65pt,fill=blue!4,rounded corners=2pt,
+ minimum height=7mm,minimum width=23mm},
+ line/.style={->,line width=.65pt,draw=ink}]
+\node[gate,fill=blue!13] (z) at (0,0) {$z=\eta a-\epsilon t b$};
+\node[gate] (p) at (3.65,.80) {$p=z+2\epsilon t y$};
+\node[gate] (q) at (3.65,-.80) {$q=\epsilon z-2\eta\epsilon x$};
+\node[gate] (u) at (7.8,.80) {$u=p-\eta(1+t^2)a$};
+\node[gate] (v) at (7.8,-.80) {$v=q+(t+1/t)b$};
+\draw[line] (z.east) -- (p.west);
+\draw[line] (z.east) -- (q.west);
+\draw[line] (p) -- (u);
+\draw[line] (q) -- (v);
+\draw[line,draw=amber] (p) -- ++(0,.85) node[above,text=amber] {$h p$};
+\draw[line,draw=amber] (q) -- ++(0,-.85) node[below,text=amber] {$h q$};
+\draw[line,draw=amber] (u) -- ++(0,.85) node[above,text=amber] {$(h/t)u$};
+\draw[line,draw=amber] (v) -- ++(0,-.85) node[below,text=amber] {$h t v$};
+\node[align=center,text=blue] at (0,1.1) {shared gate};
+\end{tikzpicture}
+\caption{Data dependencies in the five-gate step. The four outgoing
+labels denote scales absorbed by the final butterflies. When
+$\eta=+1$, the upper branch supplies the real parts of $P,Q$ and
+the lower branch the imaginary parts of $Q,P$, respectively.}
+\label{fig:sharing}
+\end{figure}

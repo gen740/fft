@@ -122,29 +122,64 @@ def validate_trace(n, section, factors, scale, count, name):
     return count
 
 def check_plain16():
-    """Exact reimplementation of the ordinary complex-linear inner transform."""
+    """Expand each plain kernel over Q[w] and count each executed scalar gate."""
+    source = ''.join(Path(__file__).with_name('plan.hpp').read_text().split())
+    # Bind the reconstruction to the compile-time branches in tiled::plain.
+    for fragment in (
+        'auto p=add(a,c),q=add(b,d),u=sub(a,c),v=sub(b,d);',
+        'return {add(p,q),Z{u.r-v.i,u.i+v.r},sub(p,q),Z{u.r+v.i,u.i-v.r}};',
+        'b[K]=local_phase<K,8>(b[K]),y[K]=add(a[K],b[K]),y[K+4]=sub(a[K],b[K])',
+        'auto t=local_phase<K,N>(b[K]),u=local_phase<3*K,N>(c[K]);',
+        'auto p=add(t,u),q=sub(t,u),h=a[K+N/4];',
+        'y[K]=add(a[K],p);y[K+N/2]=sub(a[K],p);',
+        'y[K+N/4]={h.r-q.i,h.i+q.r};y[K+3*N/4]={h.r+q.i,h.i-q.r};',
+        'if constexpr(K==N/8)return {(x.r-x.i)*t,(x.r+x.i)*t};',
+        'return {vfmsq_f64(z.r*c.r,z.i,c.i),vfmaq_f64(z.i*c.r,z.r,c.i)};',
+    ):
+        assert ''.join(fragment.split()) in source,fragment
+
+    def plus(x,y):
+        count[0]+=2
+        return add(x,y)
     def sub(x,y):
-        return add(x,times({0:-1},y))
+        return plus(x,times({0:-1},y))
     def phase(x,k,n):
+        # Quarter turns are signed permutations. A diagonal rotation uses
+        # two adds and two multiplies. Other rotations use two mul and two FMA.
         j=(k*16//n)%16
+        if j%4:
+            count[1]+=2
+            count[0 if j%4==2 else 2]+=2
         return times(x,{j%8:(-1)**(j//8)})
-    def four(a,b,c,d):
-        p,q,u,v=add(a,c),add(b,d),sub(a,c),phase(sub(b,d),1,4)
-        return [add(p,q),add(u,v),sub(p,q),sub(u,v)]
-    def eight(x):
-        a,b=four(*x[::2]),four(*x[1::2])
-        return [fn(a[k],phase(b[k],k,8)) for fn in (add,sub) for k in range(4)]
-    for i in range(16):
-        x=[{0:1} if j==i else {} for j in range(16)]
-        a,b,c=eight(x[::2]),four(*x[1::4]),four(*x[3::4])
+    def plain(x):
+        if len(x)==4:
+            a,b,c,d=x
+            p,q,u,v=plus(a,c),plus(b,d),sub(a,c),phase(sub(b,d),1,4)
+            return [plus(p,q),plus(u,v),sub(p,q),sub(u,v)]
+        a=plain(x[::2])
+        if len(x)==8:
+            # The four rotated values are shared between both output halves.
+            b=[phase(z,k,8) for k,z in enumerate(plain(x[1::2]))]
+            return [fn(a[k],b[k]) for fn in (plus,sub) for k in range(4)]
+        b,c=plain(x[1::4]),plain(x[3::4])
         y=[None]*16
         for k in range(4):
             t,u=phase(b[k],k,16),phase(c[k],3*k,16)
-            p,v=add(t,u),phase(sub(t,u),1,4)
-            y[k],y[k+8]=add(a[k],p),sub(a[k],p)
-            y[k+4],y[k+12]=add(a[k+4],v),sub(a[k+4],v)
-        for j,actual in enumerate(y):
-            assert actual=={(i*j)%8:(-1)**(i*j//8)}
+            p,v=plus(t,u),phase(sub(t,u),1,4)
+            y[k],y[k+8]=plus(a[k],p),sub(a[k],p)
+            y[k+4],y[k+12]=plus(a[k+4],v),sub(a[k+4],v)
+        return y
+
+    table={}
+    for n in (4,8,16):
+        for i in range(n):
+            count=[0,0,0]
+            y=plain([{0:1} if j==i else {} for j in range(n)])
+            assert table.setdefault(n,tuple(count))==tuple(count)
+            for j,actual in enumerate(y):
+                k=i*j*(16//n)
+                assert actual=={k%8:(-1)**(k//8)}
+    return table
 
 def check_ct():
     for x in range(1024):
@@ -161,9 +196,7 @@ if __name__=="__main__":
     pure=validate(16)
     second=validate(8,True)
     check_ct()
-    check_plain16()
-    # plain16 = plain8 + 2 plain4 + 32 adds + 2 diagonal and 4 generic rotations.
-    # plain8 = 2 plain4 + 16 adds + 2 diagonal rotations.
-    for name,first in [('Fast1024',[120,16,8]),('AllBridge1024',pure)]:
+    plain=check_plain16()
+    for name,first in [('Fast1024',plain[16]),('AllBridge1024',pure)]:
         c=[64*a+256*b for a,b in zip(first,second)]
         print(name,*c,sum(c),sum(c)+c[2],sep=',')

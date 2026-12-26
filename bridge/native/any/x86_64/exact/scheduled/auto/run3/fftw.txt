@@ -1,0 +1,32 @@
+fftw-3.3.11-sse2-avx-avx2-avx2_128-avx512 split estimate
+(dft-ct-dit/32
+  (dftw-direct-32/16 "t2sv_32_avx2_128")
+  (dft-direct-32-x32 "n2sv_32_avx2_128"))
+fftw-3.3.11-sse2-avx-avx2-avx2_128-avx512 split measure
+(dft-ct-dit/32
+  (dftw-direct-32/248 "t1sv_32_avx2")
+  (dft-direct-32-x32 "n2sv_32_avx2"))
+fftw-3.3.11-sse2-avx-avx2-avx2_128-avx512 split patient
+(dft-ct-dit/32
+  (dftw-direct-32/248 "t1sv_32_avx2")
+  (dft-direct-32-x32 "n2sv_32_avx2"))
+fftw-3.3.11-sse2-avx-avx2-avx2_128-avx512 split exhaustive
+(dft-ct-dit/32
+  (dftw-direct-32/248 "t1sv_32_avx2")
+  (dft-direct-32-x32 "n2sv_32_avx2"))
+fftw-3.3.11-sse2-avx-avx2-avx2_128-avx512 interleaved estimate
+(dft-ct-dit/32
+  (dftw-direct-32/8 "t3bv_32_avx2_128")
+  (dft-direct-32-x32 "n2bv_32_avx2_128"))
+fftw-3.3.11-sse2-avx-avx2-avx2_128-avx512 interleaved measure
+(dft-ct-dit/32
+  (dftw-direct-32/124 "t1bv_32_avx2")
+  (dft-direct-32-x32 "n2bv_32_avx2"))
+fftw-3.3.11-sse2-avx-avx2-avx2_128-avx512 interleaved patient
+(dft-ct-dit/32
+  (dftw-direct-32/124 "t1bv_32_avx2")
+  (dft-direct-32-x32 "n2bv_32_avx2"))
+fftw-3.3.11-sse2-avx-avx2-avx2_128-avx512 interleaved exhaustive
+(dft-ct-dit/32
+  (dftw-direct-32/124 "t1bv_32_avx2")
+  (dft-direct-32-x32 "n2bv_32_avx2"))

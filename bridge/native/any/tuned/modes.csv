@@ -1,0 +1,5 @@
+n,layout,method,median_us,estimate_us,estimate_setup_ms,measure_us,measure_setup_ms,patient_us,patient_setup_ms,exhaustive_us,exhaustive_setup_ms,fastest_fftw,fftw_over_method,fftw_wins,rounds,fastest_external,external_over_method
+1024,split,selected,1.47895471,2.47657247,0.114846,1.34954077,118.41574,1.36151601,571.490786,1.34059833,6151.302609,exhaustive,0.8983227,0,27,fftw_exhaustive,0.8983227
+1024,interleaved,selected,1.42028719,2.46002192,0.023635,1.33300263,103.332238,1.31950852,817.743497,1.35189826,12254.394357,patient,0.9307315,0,27,fftw_patient,0.9307315
+65536,split,selected,250.489,717.829,0.578423,405.36325,2229.850169,253.79375,29095.026132,249.33076923,94559.36862,exhaustive,0.9954245,2,27,fftw_exhaustive,0.9954245
+65536,interleaved,selected,215.48628571,463.72628571,0.192751,268.84309091,1786.652593,222.346,28348.185599,222.33278571,135743.105772,exhaustive,1.0322028,26,27,fftw_exhaustive,1.0322028

@@ -1,7 +1,9 @@
-"""Separate, post hoc stability check. Same b=1 as recursive/guard.py."""
-from run import *
+"""Check the small-angle guard against the minimum-count circuit."""
+from run import route, Mirror, Generate, orientation, kind, check, formula, executable
+from pathlib import Path
+from bench_native import checked_slp, compile_replay, replay_options
 from program import numerical
-from tempfile import TemporaryDirectory
+from tempfile import TemporaryDirectory, TemporaryFile
 import struct, subprocess
 
 def variant(m,out):
@@ -43,15 +45,15 @@ def binary(f,path,n,total):
         assert ops==total and len(out)==2*n
         g.write(struct.pack(f'={2*n}I',*out))
 
-def evaluate(folder):
-    with TemporaryDirectory() as td,(folder/'guarded.csv').open('w') as stats,(folder/'guarded_error.csv').open('w') as data:
+def evaluate(folder, sizes, circuits):
+    with TemporaryDirectory() as td,(folder/'guarded.csv').open('x') as stats,(folder/'guarded_error.csv').open('x') as data:
         tmp=Path(td)
         exe=tmp/'replay'
-        subprocess.run(['clang++','-O3','-std=c++20','-ffp-contract=off','-mcpu=native','-framework','Accelerate',ROOT/'replay.cpp','-o',exe],check=True)
+        compile_replay(exe)
         print('n,extra,max_recip,flaps,add,fma,flops,depth',file=stats)
         print('n,signal,method,rel2_vs_vdsp,bins,peak_direct_over_total_l2,rel2_vs_direct_or_minus1',file=data)
-        for m in (10,16):
-            n=1<<m
+        for n in sizes:
+            m=n.bit_length()-1
             with TemporaryFile('w+t',encoding='ascii') as f:
                 extra,worst=variant(m,f)
                 f.seek(0)
@@ -60,9 +62,12 @@ def evaluate(folder):
                 print(n,extra,worst,row[-2],row[5],row[6],row[-2]+row[6],row[-1],sep=',',file=stats,flush=True)
                 f.seek(0)
                 binary(executable(f),tmp/'guard',n,row[-2])
-            with gzip.open(folder/f'{n}.slp.gz','rt') as f:
-                binary(f,tmp/'min',n,formula(m))
+            with checked_slp(m, circuits) as (f, count):
+                binary(f,tmp/'min',n,count)
             for line in subprocess.check_output([exe,tmp/'guard',tmp/'min'],text=True).splitlines():
                 if line.startswith('accuracy,'):
                     print(line.split(',',1)[1].replace(',tree,',',guarded,'),file=data,flush=True)
-if __name__=='__main__':evaluate(ROOT/'results')
+
+if __name__=='__main__':
+    args = replay_options(__doc__, ('guarded.csv', 'guarded_error.csv'))
+    evaluate(args.out, args.sizes, args.circuits)
