@@ -1,5 +1,6 @@
-\section{From a circuit to a reusable FFT plan}\label{sec:native}
+\section{Alternative decompositions and reusable FFT plans}\label{sec:native}
 
+This appendix describes the separate plan experiments.
 The full straight-line circuit has irregular dependencies.
 Table~\ref{tab:small} compares it with the faster $16\times8\times8$
 plan. Each plain 16-point transform uses four radix-4 transforms
@@ -8,13 +9,13 @@ and four general rotations. This gives 136 additions, 16 products
 and eight FMAs. Each subsequent twiddled 8-point transform uses
 five additions, two products and 56 FMAs. The total is
 $64\cdot160+256\cdot63=26{,}368$ operations and 41,216 FLOPs.
-An earlier count omitted the sum and difference of the rotated odd
-branches, undercounting by $64\cdot16$. The correction concerns only
-the tiled plan and other users of its plain 16-point kernel.
+This includes 16 additions per 16-point kernel for the sums and
+differences of the rotated odd branches.
 
 \begin{table}[htb]\centering\small
 \caption{Median time in $\mu$s at 1,024 points. The full circuit
-uses 22,240 operations and 40,218 FLOPs. The tiled plan uses two
+uses 22,240 operations and 40,218 FLOPs. The Full column uses the original implementation, before AVX2 tuning.
+The tiled plan uses two
 double-precision lanes. Both include any necessary layout conversion.
 The last column identifies the fastest FFTW mode.}
 \label{tab:small}

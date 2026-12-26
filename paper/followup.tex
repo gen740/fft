@@ -7,7 +7,8 @@ For input index $J=sAa+Bj$ and output index $K=rBb+Aq$,
  JK\equiv Bjr+Asq\pmod{AB}.
 \]
 Both maps are bijections, as reduction modulo $A$ and $B$ shows.
-Two short DFTs suffice without twiddles between them.
+The two passes use $B$ transforms of length $A$ and $A$ of length $B$,
+with no intervening twiddles.
 Within each odd DFT the samples at $j$ and $-j$ share cosine
 and sine contributions. On this path SIMD lanes hold the real
 and imaginary coordinates of a single complex value.

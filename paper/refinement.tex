@@ -1,0 +1,211 @@
+\clearpage
+\section{A finite refinement at the equal angle}\label{sec:refinement}
+
+Theorem~\ref{thm:simple} gives $L_{10}=22{,}814$. The next construction
+reduces the linear term in two ways. It starts from smaller certified
+circuits, and it saves two gates at the one frequency where the
+two twiddle coordinates agree. Neither change is needed for the
+leading coefficient.
+
+\begin{theorem}[Refined count]\label{thm:fft}
+For $N=2^m$, $m\ge4$, the finite bases in Table~\ref{tab:bases} and
+the construction below give a circuit for~\eqref{eq:dft} of cost
+\begin{equation}\label{eq:count}
+ T_m=\left(\frac73m-\frac{233}{144}\right)N+\frac52+
+       \frac{19}{18}(-1)^m .
+\end{equation}
+\end{theorem}
+
+\subsection{A weaker requirement on the last two gates}
+The equal-angle saving will make one output depend on its partner.
+We can still delete the dependent output if we know in advance
+which half the parent will use. For each length $n$ and each requested
+sign $\delta\in\{+1,-1\}$, we construct a full circuit. The same
+$\delta$ applies to all pairs in this circuit. The two choices may use
+different wiring and have the same cost. For a scalar pair indexed by
+$j<n/2$, write $Y_+$ for its value at $j$ and $Y_-$ for that at $j+n/2$.
+
+\begin{itemize}
+\item In an ordinary pair both $Y_\pm=U\pm V$ are independent final
+gates as in Theorem~\ref{thm:simple}. Either gate may be removed.
+\item In an exceptional pair, $Y_\delta$ is computed first and
+$Y_{-\delta}$ is a single final gate that feeds no other gate.
+All such unrequested outputs can be omitted simultaneously.
+\end{itemize}
+In both cases we require
+\begin{equation}\label{eq:opposite}
+  Y_{-\delta}=\sigma Y_\delta + R ,
+\end{equation}
+where $R$ is one scaled wire that remains available after the
+omissions. The sign $\sigma$ may depend on the index and coordinate
+but must be independent of $\delta$. For ordinary pairs use
+$\sigma=+1$ and $R=-2\delta V$. The two exceptional indices and
+their signs are
+\[
+\begin{array}{c|rr}
+ &j=n/8&j=3n/8\\\hline
+ \text{real coordinate}&+1&-1\\
+ \text{imaginary coordinate}&-1&+1
+\end{array}
+\]
+For example, if the opposite output is formed using $2U-Y_\delta$,
+then $\sigma=-1$ and $R=2U$. If it is formed by subtracting
+$2\delta V$ from $Y_\delta$, then $\sigma=+1$. Matching the signs
+across children is what lets us use one sum in both columns.
+
+\begin{lemma}[Compatibility of the children]\label{lem:paired}
+The stated requirement suffices for the three gates of
+Lemma~\ref{lem:opposite}, including at exceptional pairs.
+\end{lemma}
+\begin{proof}
+Request $+$ from $D$ and $-$ from $G$. At matching indices and in
+the same coordinate the signs agree. Thus
+$D_{j'}=\sigma D_j+R_D$ and $G_j=\sigma G_{j'}+R_G$.
+Use
+\[
+ S=D_j+\sigma G_{j'},\qquad B_j=S+R_G,\qquad B_{j'}=\sigma S+R_D.
+\]
+Since $\sigma^2=1$, these are the two required sums.
+The retained $K$ is unchanged, so~\eqref{eq:retained} still applies.
+\end{proof}
+
+\clearpage
+\subsection{Removing two gates while preserving the required signs}
+
+\begin{proof}[Proof of Theorem~\ref{thm:fft}]
+The finite verification in Section~\ref{sec:cert} establishes the
+stated requirement for $n=16,32$. At $n=4r\ge64$ use
+Lemma~\ref{lem:paired} and the preceding rotation formulas.
+For $k\ne r/2$ keep the ordinary final pairs. Fix the sign $\delta$
+requested of the current transform, independently of the two signs
+it requests from its odd children.
+
+At $k=r/2$ we have $h=1/\sqrt2$, $t=1$, $\eta=+1$. Now
+$u=p-2a$ and $v=q+2b$, so the two rotations satisfy
+\begin{equation}\label{eq:equal}
+ (P_R,Q_R)=h\,(p,p-2a),\qquad (P_I,Q_I)=h\,(q+2b,q).
+\end{equation}
+There is another pair to exploit. The even-child values $E_k,E_{k+r}$
+are half a transform apart. Their lower index $r/2$ is one quarter
+of the child length $2r$, hence ordinary. In each coordinate write
+them as $E_+=U+V$ and $E_-=U-V$. Both final gates are independently
+removable. No other $k$ uses either value.
+
+In each coordinate our targets are
+$Y^P_\delta=E_++\delta P$ and $Y^Q_\delta=E_-+\delta Q$.
+The terms in~\eqref{eq:equal} share a summand, so we can add it
+to one even output just once. The other even output differs by $2V$.
+
+\paragraph{Real coordinate.}
+Keep $E_-$ and $p$. Omit the gates for $E_+$ and $u$. Compute
+\[
+ w=E_-+\delta hp,\qquad
+ Y^P_\delta=w+2V,\qquad Y^Q_\delta=w-2\delta ha .
+\]
+Expanding $w$ gives the two targets. The opposite outputs are
+\[
+ Y^P_{-\delta}=Y^P_\delta-2\delta hp,\qquad
+ Y^Q_{-\delta}=2E_--Y^Q_\delta .
+\]
+
+\paragraph{Imaginary coordinate.}
+Keep $E_+$ and $q$. Omit $E_-$ and $v$. Compute
+\[
+ w=E_++\delta hq,\qquad
+ Y^P_\delta=w+2\delta hb,\qquad Y^Q_\delta=w-2V .
+\]
+This time the opposite outputs are
+\[
+ Y^P_{-\delta}=2E_+-Y^P_\delta,\qquad
+ Y^Q_{-\delta}=Y^Q_\delta-2\delta hq .
+\]
+The coefficients of the retained outputs are precisely the two
+rows of the sign table. The corrections use only surviving wires.
+The exceptional lower indices are $k=n/8$ and $k+r=3n/8$.
+All unrequested gates are leaves. At the root either choice of
+$\delta$ works and both sides are emitted.
+
+Each coordinate loses one even-child gate and one rotation gate,
+adds $w$, and still computes four final outputs. This saves two
+gates in total, disjoint from all odd-child omissions. Thus
+\begin{equation}\label{eq:refined}
+ T_m=T_{m-1}+2T_{m-2}+\tfrac72\,2^m-5,\qquad m\ge6.
+\end{equation}
+As in~\eqref{eq:recurrence}, use $(7m/3+b)2^m+5/2+e(-1)^m$.
+The values $T_4=127$, $T_5=323$ give $b=-233/144$ and $e=19/18$.
+\end{proof}
+
+\clearpage
+\subsection{The two finite certificates}\label{sec:cert}
+A correct DFT matrix alone would be insufficient for the induction.
+For example, if an omitted value fed another gate, the advertised saving
+would leave a missing operand. We therefore check the matrix and the
+output dependencies separately for each of the four base programs.
+
+\begin{center}
+\captionof{table}{One full program for each requested sign at each size.
+Counts are per program. The last column counts additions among the
+removable outputs.}\label{tab:bases}
+\small
+\begin{tabular*}{.96\linewidth}{@{\extracolsep{\fill}}rlrrrrr@{}}
+\toprule
+$n$ & Request & Add/sub & FMA & Total & Removable & Unit subset\\
+\midrule
+16 & $+$ or $-$ & 53  &  74 & 127 & 16 & 4\\
+32 & $+$ or $-$ & 105 & 218 & 323 & 32 & 4\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+\paragraph{Construction of the bases.}
+At these two lengths the generator moves the sums and differences
+before the odd transforms using linearity. At length 32 it also pairs
+the odd frequencies of the eight-point subtransforms as $(1,7)$ and
+$(5,3)$ to exploit complementary angles. The
+\sourcefile{bridge/proof_steps.py}{base checker} generates each program
+twice, setting the requested side of every final pair first to $+$
+and then to $-$. For the finite step it suffices to check the
+resulting straight-line programs, independently of how they were found.
+
+\paragraph{Matrix check.}
+Use the exact field $\mathbb Q[z]/(z^{n/2}+1)$, where $z$ represents
+$\om_n$. Since $n$ is a power of two, the modulus is the cyclotomic
+polynomial of order $n$ and $i=z^{n/4}$. Start the $2n$ input wires
+as standard basis vectors. For every gate $g=\pm u+\lambda v$,
+form the same linear combination of the two vectors. In the output
+matrix, the block for frequency $k$ and input index $\ell$ must be
+\[
+ \begin{pmatrix} c&-s\\s&c\end{pmatrix},\qquad
+ c=\frac{z^{k\ell}+z^{-k\ell}}2,\qquad
+ s=\frac{z^{k\ell}-z^{-k\ell}}{2i}.
+\]
+The checker compares all $4n^2$ entries in the prescribed output order.
+
+\paragraph{Gate check.}
+Mark every wire read by a gate. Verify that the $2n$ final wires
+are distinct and each unrequested wire is unmarked. At an ordinary
+pair, verify that both wires are unmarked and use the same two
+internal operands with opposite signs on the multiplier. At an
+exceptional pair, check the unrequested gate against~\eqref{eq:opposite}
+with the specified sign and an internal second operand.
+These tests also establish that removing the whole set of unrequested
+gates preserves every required correction.
+
+\paragraph{Reproduction.}
+Run \code{python3 -B bridge/proof\_steps.py -{}-bases} from the
+\href{https://github.com/gen740/fft/tree/76b8a2284f6ffb20c43d704d880137e6b318544e}{artifact root} with Python 3.13 or later and assertions enabled.
+The certificate test checks the counts in Table~\ref{tab:bases}
+and the coefficient conditions used in Appendix~\ref{app:flops}.
+The elementary construction of Theorem~\ref{thm:simple} uses none of
+these finite programs.
+
+\paragraph{First use of both certificates.}
+At length 64 the even child costs 323 gates. Both odd children
+have length 16, so each contributes $127-16=111$ gates after
+pruning. The sums cost $48$, the rotations $77$, and the output
+butterflies $128$. The equal-angle step removes two further gates.
+The result is
+\[
+ T_6=323+2\cdot111+48+77+128-2=796 .
+\]
+This is the first row beyond the bases in Table~\ref{tab:counts}.

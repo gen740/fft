@@ -93,8 +93,8 @@ in hardware, vector width, compilation or scheduling.
 A separate Mac run selected plans afresh and won \OnlinePaired{}
 of 38 paired comparisons. Its median duplicate-plan dispersion
 was \OnlineRepeat\%. We chose to replay the older selections after
-observing variation. The replay is a diagnostic with fresh inputs,
-not a preregistered independent replication.
+observing variation. The replay is a diagnostic with fresh inputs.
+The choices were informed by the first run.
 
 \paragraph{Numerical tests.}
 Across the original and odd-product four-mode experiments, the
@@ -110,19 +110,3 @@ the exact circuit proofs.
 \input{followup}
 \input{vector}
 \input{schedule}
-
-\section{Conclusion}
-Returning complementary odd-child outputs makes two consecutive
-savings compatible and gives the $7/3$ coefficient. The finite
-formula also uses an equal-angle refinement and two short certificates.
-The direct implementation at 1,024 points illustrates the limits
-of operation counts as a predictor of runtime. SIMD scheduling,
-data layout and decomposition materially affect the outcome.
-Open questions include a rounding-error bound for guarded
-schedules and whether a different basis can reduce the merge cost.
-
-\paragraph{Reproducibility.}
-The source tree includes the circuit generator, independent checks,
-fixed CPU kernels, benchmark driver and raw timings.
-The build regenerates the tables from the archived trials.
-See \texttt{paper/README.md} for commands and dependencies.

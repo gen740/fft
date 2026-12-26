@@ -1,0 +1,23 @@
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,>=Latex,font=\small,
+ gate/.style={draw=blue,fill=blue!5,rounded corners=2pt,minimum width=2.6cm,minimum height=7.1mm},
+ wire/.style={->,draw=ink,line width=.65pt},
+ aux/.style={->,draw=amber,line width=.65pt}]
+\node[gate] (d) at (0,0.65) {$D_j=U_D+V_D$};
+\node[gate] (g) at (0,-.65) {$G_{j'}=U_G-V_G$};
+\node[gate,fill=blue!12] (s) at (4.1,0) {$S=D_j+G_{j'}$};
+\node[gate] (b1) at (8.15,.65) {$B_j=S+2V_G$};
+\node[gate] (b2) at (8.15,-.65) {$B_{j'}=S-2V_D$};
+\draw[wire] (d.east) -- (s.west);
+\draw[wire] (g.east) -- (s.west);
+\draw[wire] (s.east) -- (b1.west);
+\draw[wire] (s.east) -- (b2.west);
+\draw[aux] (d.north) -- ++(0,.44) -| (11.1,.69) node[below,align=center,text=amber] {$K_j$};
+\draw[aux] (g.south) -- ++(0,-.44) -| (11.1,-.69) node[above,align=center,text=amber] {$K_{j'}$};
+\node[text=blue,font=\footnotesize\sffamily] at (4.1,.75) {one shared sum};
+\end{tikzpicture}
+\captionof{figure}{One coordinate of a frequency pair. The two gates on the
+left belong to the children. The parent adds the three gates at center
+and right. The retained values also travel along the outer paths to
+the rotations. Each correction reads a preexisting wire.}\label{fig:pair}
+\end{center}

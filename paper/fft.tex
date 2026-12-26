@@ -1,113 +1,153 @@
-\documentclass[11pt,a4paper]{article}
-\usepackage[margin=26mm,top=25mm,bottom=26mm,headheight=14pt]{geometry}
-\usepackage[T1]{fontenc}
-\usepackage{newtxtext,amsmath,amsthm,newtxmath}
-\usepackage{microtype,booktabs,xcolor,caption,fancyhdr,tikz}
-\usetikzlibrary{arrows.meta,positioning}
-\definecolor{ink}{HTML}{152D41}
-\definecolor{blue}{HTML}{075F85}
-\definecolor{amber}{HTML}{A34B12}
-\usepackage[colorlinks,linkcolor=blue,citecolor=blue,urlcolor=blue,
- pdftitle={Sharing Butterfly Outputs Across FFT Stages Under a Unit-Cost FMA Model}]{hyperref}
-\newtheorem{theorem}{Theorem}
-\newtheorem{lemma}[theorem]{Lemma}
-\captionsetup{labelsep=period,font=small,labelfont={bf,color=ink},justification=raggedright,singlelinecheck=false}
-\pagestyle{fancy}
-\fancyhf{}
-\fancyhead[L]{\small\textsc{Sharing butterfly outputs across FFT stages}}
-\fancyhead[R]{\small\textcolor{blue}{Unit-cost FMA model}}
-\fancyfoot[C]{\thepage}
-\renewcommand{\headrulewidth}{.3pt}
-\setlength{\parindent}{1.15em}
-\setlength{\emergencystretch}{1.2em}
-\raggedbottom
-\allowdisplaybreaks[1]
-\clubpenalty=5000
-\widowpenalty=5000
-\input{figures-data}
+\input{preamble}
+\def\shortpaper{1}
 \begin{document}
 \thispagestyle{plain}
 \noindent\textcolor{blue}{\small\sffamily\bfseries RESEARCH DRAFT}\hfill
 {\small 27 December 2026}\par
-\vspace{7mm}
-\noindent{\color{ink}\fontsize{24}{27}\selectfont\bfseries
-Sharing Butterfly Outputs Across FFT Stages\\[2pt] Under a Unit-Cost FMA Model\par}
 \vspace{5mm}
+\noindent{\color{ink}\fontsize{24}{27}\selectfont\bfseries
+A complex FFT with leading coefficient $7/3$\\[2pt]
+under unit-cost fused multiply-add\par}
+\vspace{3mm}
 \begin{abstract}
 \noindent
-A pair of odd subtransforms in a conjugate-pair FFT normally returns
-two complete arrays. We retain complementary halves of their final
-butterflies. Each sum can then share work with a neighboring sum, and
-one temporary serves two real rotations at each nonzero frequency.
-For the full complex DFT of length $N=2^m$, this gives a merge cost
-of $7N/2+O(1)$ and a total of $(7/3)N\log_2 N+O(N)$ real operations
-when a fused multiply-add costs one. We give the recurrence, an
-elementary proof of the leading term and a finite refinement to
-22,240 operations at 1,024 points. The conventional FLOP coefficient
-is $9/2$. We check the generated circuits independently and examine
-the numerical effect of cancellation. Separate tiled plans trade
-arithmetic for locality. We select the fastest of four FFTW planning
-modes per length and layout. With the same two-lane plans on both
-processors, the median paired time ratio favors our implementation
-in \MacPaired{} of 38 cases on an Apple M3 Max and \IntelPaired{}
-on an Intel Core i9-9880H. AVX2 accelerates the 22,240-operation
-circuit on the i9, though the full circuit remains slower than
-FFTW on both machines.
+We give a complex FFT using $(7/3)N\log_2 N+O(N)$ real operations
+for $N=2^m$ when a fused multiply-add costs one. Two odd subtransforms
+return complementary halves of their outputs. The parent shares a sum
+across frequencies and a second intermediate across rotations. We prove
+that this choice recurs at every level. At 1,024 points the elementary
+construction uses 22,814 gates. A finite refinement uses 22,240 gates
+or 40,218 conventional FLOPs, but runs slower than FFTW on both CPUs tested.
 \end{abstract}
 
-\section{Which intermediate results must be returned?}
-A complex FFT can spend much of its arithmetic evaluating quantities
-that are consumed only in pairs. Consider two transforms $D$ and $G$
-of equal length. A parent may need $B=D+G$ and $C=D-G$, but if it
-already has $B$ and one of $D,G$, then $C$ is one affine correction
-away. If $C$ is used only inside a rotation, even that correction may
-be avoidable. The choice of which value survives must also be
-compatible with the work saved inside the children.
+\section{Introduction}
+In a conjugate-pair FFT, the parent combines corresponding outputs of
+two odd subtransforms through their sums and differences. Each child
+butterfly produces a pair $U+V$ and $U-V$. We retain the sum from
+one butterfly and the difference from the other. The parent can then
+use the intermediate values of both butterflies to compute its outputs
+without forming the other two values.
 
-This paper gives such a choice at every recursion level.
-Section~\ref{sec:construction} proves the arithmetic bound. The short
-proof uses only ordinary two- and four-point transforms. Specialized
-bases improve the linear term. Section~\ref{sec:checks} compares
-the choices explored during synthesis and explains the independent
-checks. Sections~\ref{sec:native} and~\ref{sec:results} ask how much
-of the construction is useful when execution time is the objective.
+\paragraph{Setting.}
+Write $\om_n=\exp(2\pi i/n)$. We compute the unnormalized complex DFT
+\begin{equation}\label{eq:dft}
+ (F_N x)_k=\sum_{\ell=0}^{N-1} x_\ell\,\om_N^{\ell k},
+ \qquad 0\le k<N .
+\end{equation}
+Inputs have independent real and imaginary parts. Each real addition,
+subtraction, multiplication or fused multiply-add (FMA) costs one gate.
+A gate can choose operand signs, so $\pm u+c v$ costs one for a fixed
+real $c$. We exclude only coefficient precomputation and wire routing.
+All data-dependent arithmetic is charged, including any rescaling
+needed to return the outputs at unit scale in natural order.
 
-\paragraph{Comparison with prior work.}
-Linzer and Feig~\cite{linzerfeig} give
-$((24m-16)N+18-2(-1)^m)/9$ operations in this model.
-Caprioli~\cite{caprioli} compares related split-radix operation counts.
-Conjugate phases, propagation of scales, and mechanical FMA rewrites
-have precedents~\cite{johnsonfrigo,voronenko}. In particular, the
-position of the sum and difference relative to the odd transforms
-already varies between Algorithms 2 and 3 of Alman and
-Rao~\cite{almanrao}.
+\paragraph{Prior work.}
+Linzer and Feig~\cite{linzerfeig} give a leading coefficient of $8/3$
+in this model. Moving sums and differences before the odd transforms
+as in Alman and Rao~\cite{almanrao} exposes Walsh transforms.
+Applying Sussman's multiply-add bound~\cite{sussmanwht} to both
+coordinates gives $5/2$. The middle row of Table~\ref{tab:progress}
+also gives $5/2$ directly by the recurrence in Section~\ref{sec:count}.
 
-Moving the sums and differences before the odd transforms exposes
-Walsh transforms. At a node of size $n$, one Walsh layer acts on
-$n/2$ complex entries. Consequently the sum of $s\log_2 s$ over
-the resulting complex Walsh blocks of size $s$ is
-$N\log_2 N/3+O(N)$, by the same split recurrence used below.
-Sussman's real Walsh circuits~\cite{sussmanwht} cost
-$(3/4)s\log_2 s+O(s)$. Applying them to both coordinates gives a
-coefficient of $1/2$. The remaining rotations and final additions
-cost at most $3n$ per merge, contributing a coefficient of $2$.
-Thus $5/2$ follows directly from this combination.
-
-Our proposed improvement concerns the simultaneous compatibility
-of the two boundaries of the sum-and-difference stage at general
-angles. We make no claim of historical priority or optimality.
-The comparison is between explicit scalar circuits. Broader
-exact-arithmetic models already admit sub-$N\log N$ bounds, including
-the one discussed by Yao and Liu~\cite{liu}. Nor does our construction
-minimize conventional FLOPs.
+\paragraph{Contribution.}
+We keep the sums after the odd transforms and optimize both adjacent
+stages together. At length $4r$, returning opposite halves saves $r$
+gates. Using the surviving values inside the rotations saves another
+$r-1$. The key requirement is that the parent itself must produce
+outputs that admit the same omissions. Section~\ref{sec:construction}
+proves this property starting from the two- and four-point DFTs.
+A single 16-point example follows the calculation from the first
+omitted output to the final bins.
 
 \input{construction}
-\input{evidence}
-\input{implementation}
-\input{results}
 \clearpage
+\section{Results}
+At 1,024 points Theorem~\ref{thm:simple} gives 22,814 gates,
+306 fewer than the earlier Walsh-based circuit in this project.
+Two changes save another 574 gates. At the equal angle $k=r/2$,
+$t=1$ makes $u=p-2a$ and $v=q+2b$. Sharing these corrections with
+the even child saves two gates per merge. Certified 16- and 32-point
+circuits supply the initial values. The resulting count is
+\[
+ T_4=127,\qquad T_5=323,\qquad
+ T_m=T_{m-1}+2T_{m-2}+\tfrac72\,2^m-5\quad(m\ge6).
+\]
+The accompanying extended version gives the additional induction
+invariant and the base checks in Section 3. These changes affect only
+the linear and lower-order terms.
+
+\begin{center}\small
+\captionof{table}{Full complex DFTs. The last three columns break down
+the refined count. The final row gives coefficients of $N\log_2N$.
+Each nonunit FMA contributes two FLOPs.}
+\label{tab:counts}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrrrr@{}}
+\toprule
+$N$ & Linzer--Feig & Earlier & Refined & Add/sub & FMA & FLOPs\\
+\midrule
+\CountRows
+\midrule
+Coefficient & $8/3$ & $5/2$ & $7/3$ & $1/6$ & $13/6$ & $9/2$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+\paragraph{Exact checks.}
+The \sourcefile{bridge/cyclotomic.py}{matrix checker} compared the
+generated circuits with the Fourier matrix over the cyclotomic field
+at every dyadic size from 2 through 1,024. A separate
+\sourcefile{bridge/check.py}{structural check} covered powers of two
+through 65,536. The \art{lean/fma}{Lean proofs} verify the recursive
+Fourier identities under explicit root assumptions, the local rewrites
+and the abstract schedule counts. The connection between the rewrites
+and the shared circuit is the induction in Section~\ref{sec:count}.
+
+\paragraph{Numerical error.}
+At 65,536 points we compared ten double-precision test signals
+against vDSP. Restoring explicit differences at small angles added
+12,766 gates and reduced the maximum observed relative $\ell_2$
+discrepancy from $9.55\times10^{-15}$ to $6.40\times10^{-16}$.
+
+\paragraph{Execution time.}
+We timed one 1,024-point transform on one worker of an Intel Core
+i9-9880H. The AVX2 kernel executed 4,262 addition or subtraction
+lanes and 17,978 FMA lanes. Across five runs with 135 matched rounds
+per layout, its median times were 2.543~$\mu$s for split arrays and
+2.635~$\mu$s for interleaved arrays. The lowest FFTW execution medians
+among ESTIMATE, MEASURE, PATIENT and EXHAUSTIVE were 1.343 and
+1.325~$\mu$s, respectively~\cite{fftw}. Planning was excluded.
+The full circuit also trailed FFTW on an Apple M3 Max.
+
+\clearpage
+\section{Discussion}
+The two savings depend on the same choice of intermediate values.
+Keeping the diagonal in Figure~\ref{fig:pair} leaves one complete
+complex value at each frequency. This makes the two expressions
+in~\eqref{eq:three} share $z$. Computing the differences first
+would spend six gates per nonzero frequency where five suffice.
+This is the step that reduces the coefficient from $5/2$ to $7/3$.
+
+The reduction has two practical limits. First, when $\eta=+1$,
+the subtraction $u=p-(1+t^2)a$ can lose precision. Its error is
+amplified by $h/t$ for small $t$. The small-angle experiment suggests
+a useful trade-off, but gives no worst-case error bound.
+Second, the gate model assigns no cost to moving data. The two
+branches in Figure~\ref{fig:sharing} also depend on the same result
+before they can proceed. A smaller gate count alone therefore
+cannot predict execution time. Faster tiled plans in the extended
+version use different arithmetic schedules.
+
+\section{Conclusion}
+A conjugate-pair FFT can omit half the final gates of both odd
+children while still returning all bins at the root. The resulting
+merge costs $7n/2-3$ gates beyond three complete children.
+This proves a constructive upper bound. Whether another choice of
+intermediates can reduce the merge term further remains open.
+
+\paragraph{Reproducibility.}
+The \href{https://github.com/gen740/fft/tree/76b8a2284f6ffb20c43d704d880137e6b318544e}{versioned artifact}
+includes the generator, proofs and raw measurements. The extended
+version (\code{fft-full.pdf}) gives the finite proof and experimental protocols.
+
 \input{references}
-\clearpage
-\appendix
-\input{timing}
 \end{document}

@@ -1,0 +1,36 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=26mm,headheight=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,amsmath,amsthm,newtxmath}
+\usepackage{microtype,booktabs,xcolor,caption,fancyhdr,tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\definecolor{ink}{HTML}{152D41}
+\definecolor{blue}{HTML}{075F85}
+\definecolor{amber}{HTML}{A34B12}
+\usepackage[colorlinks,linkcolor=blue,citecolor=blue,urlcolor=blue,
+ pdftitle={A Complex FFT with Leading Coefficient 7/3 under Unit-Cost FMA}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\captionsetup{hypcap=false,labelsep=period,font=small,labelfont={bf,color=ink},justification=raggedright,singlelinecheck=false}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textsc{A complex FFT with leading coefficient 7/3}}
+\fancyhead[R]{\small\textcolor{blue}{Unit-cost FMA model}}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\linespread{1.055}
+\setlength{\parindent}{1.15em}
+\setlength{\emergencystretch}{1.2em}
+\raggedbottom
+\allowdisplaybreaks[1]
+\clubpenalty=5000
+\widowpenalty=5000
+\input{figures-data}
+\newtheorem*{corollary}{Corollary}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\art}[2]{\href{https://github.com/gen740/fft/tree/76b8a2284f6ffb20c43d704d880137e6b318544e/#1}{#2}}
+\newcommand{\sourcefile}[2]{\href{https://github.com/gen740/fft/blob/76b8a2284f6ffb20c43d704d880137e6b318544e/#1}{#2}}
+\newcommand{\om}{\omega}
+\setlength{\abovecaptionskip}{6pt}
+\setlength{\textfloatsep}{12pt plus 2pt minus 2pt}
+\setlength{\intextsep}{12pt plus 2pt minus 2pt}

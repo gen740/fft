@@ -310,7 +310,7 @@ def render():
         lines.append(r'\newcommand{\%s}{%s}'%(tag,value))
     costs=[]
     for row in rows(bridge/'results/counts.csv'):
-        if int(row['n']) in (16,32,128,1024,4096,65536):
+        if int(row['n']) in (16,32,64,128,1024,4096,65536):
             assert int(row['flaps'])+int(row['fma'])==int(row['flops'])
             costs.append(' & '.join(f"{int(row[k]):,}" for k in 'n reference previous flaps add fma flops'.split())+r'\\')
     macro('CountRows','\n'+'\n'.join(costs))

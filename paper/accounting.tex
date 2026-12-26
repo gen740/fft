@@ -1,0 +1,64 @@
+\section{Why a Walsh reduction gives \texorpdfstring{$5/2$}{5/2}}\label{app:walsh}
+
+The usual conjugate-pair split, propagation of scales and mechanical
+FMA rewrites all have precedents~\cite{johnsonfrigo,linzerfeig,voronenko,caprioli}.
+The middle row of Table~\ref{tab:progress} would give a coefficient
+$(15/4)/(3/2)=5/2$ by the same recurrence as~\eqref{eq:recurrence}.
+The following independent derivation uses known Walsh circuits.
+
+Let $d,g$ be the two odd input sequences at a node of size $n=4r$.
+Linearity gives $D\pm G=F_r(d\pm g)$. Algorithms 2 and 3 of
+Alman and Rao~\cite{almanrao} place these sums on opposite sides
+of the two transforms. Move every such sum to the input side.
+The recursive preprocessing on $d$ and $g$ has the same wiring.
+Consequently corresponding Walsh blocks of length $s$ on the two
+branches join with the new sum-and-difference layer to form one
+block of length $2s$, up to permutations. The identity used here is
+$H_{2s}=H_2\otimes H_s$, with $H_2(x,y)=(x+y,x-y)$.
+
+The resulting blocks partition the input, so $\sum s=N$, including
+singleton blocks. Write $W_m=\sum s\log_2 s$. Joining two blocks
+increases this sum by $2s$. At a node the total increase is $n/2$,
+the number of complex entries in the two odd children. Hence
+\[
+ W_m=W_{m-1}+2W_{m-2}+2^{m-1}=\tfrac13 m2^m+O(2^m).
+\]
+Sussman's bound of $(3/4)s\log_2s+s/4$ real multiply-add
+gates~\cite{sussmanwht} applies separately to the two coordinates.
+The Walsh contribution is at most $(3/2)W_m+N/2$.
+The remaining merge cost is at most $3n$ per node by the reference
+count in Section~\ref{sec:construction}. Its coefficient is $3/(3/2)=2$.
+Together these bounds give $1/2+2=5/2$.
+
+\section{Counting conventional FLOPs}\label{app:flops}
+
+\begin{corollary}
+Counting a nonunit FMA as two FLOPs, the circuit of Theorem~\ref{thm:fft}
+uses $(9m/2-275/48)N+9/2+(-1)^m/6$ FLOPs.
+\end{corollary}
+\begin{proof}
+Let $A_m$ count the gates whose multiplier has magnitude one.
+At a node of size $4r$ the shared sums contribute $r$ such gates.
+The two odd children lose four each, one for each coordinate at
+each of the ordinary indices $0$ and one quarter of the child length.
+The zero-angle outputs add eight. At the equal angle $z$ contributes
+one. The even child loses two unit gates because its pair at
+$j=(2r)/4$ is the $Q$ pair of its own zero-angle merge.
+Thus for $m\ge6$ and $r=2^{m-2}$,
+\[
+ A_m=A_{m-1}+2A_{m-2}+r-1,\qquad A_4=53,\quad A_5=105 .
+\]
+For completeness, at unequal positive angles the only additional
+unit cases to exclude in the rotation, output gates and doubled
+corrections are $2t=1$, $2ht=1$ and $h/t=1$. Indeed
+$0<t,h,ht<1$, $2h/t\ge2h>1$, $1+t^2>1$ and $t+1/t>1$.
+The first case gives $2\cos(4\pi k/n)=\pm6/5$, impossible for a
+rational algebraic integer. The second requires the smaller angle
+to be $\pi/6$, outside the dyadic grid. In the third, $s=ht=h^2$
+satisfies $s^2+s-1=0$. Its other conjugate is below $-1$, whereas
+every conjugate of a sine at a dyadic angle is a signed sine and lies
+in $[-1,1]$. At the equal angle the correction multipliers have magnitude
+$2$ or $\sqrt2$. The bases are checked as in Section~\ref{sec:cert}.
+Solving gives $144A_m=(24m+359)N+72+280(-1)^m$.
+All remaining gates are FMAs, so the count is $2T_m-A_m$.
+\end{proof}

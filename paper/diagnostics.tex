@@ -1,0 +1,61 @@
+\section{How the finite circuits were selected and checked}\label{app:search}
+
+\paragraph{Finite comparison.}
+For the six powers of two from 8 through 256, two bits per length
+control when to combine the odd children and how to pair rotations.
+The archived table records all 4,096 assignments, including the cost
+of the child interfaces. Four assignments attain the smallest total
+of 7,546 operations across these lengths. The first, encoded as 4065, places
+the Walsh operations early at 16 and 32 points and crosses the
+rotations at 64, 128 and 256. The generator repeats the last choice
+at larger sizes. The label for a schedule in Table~\ref{tab:ablate} describes the cumulative change.
+
+\begin{table}[htb]
+\centering\small
+\caption{Changing the representation at 1,024 points. Delaying the
+sums alone increases the count. The final two changes affect finite
+base cases. The last column measures the change from the first row.}
+\label{tab:ablate}
+\begin{tabular*}{.94\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+Schedule & Operations & Change\\\midrule
+Earlier Walsh-based circuit (Diamond) & 23,120 & 0\\
+Late sums, original coordinate grouping & 23,556 & $+436$\\
+Late sums with crossed rotations & 22,474 & $-646$\\
+Early sums at 16 and 32 & 22,324 & $-796$\\
+Also pair complementary angles at 32 (Bridge) & 22,240 & $-880$\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+At 1,024 points the earlier graph contained 3,077 unmatched candidate
+pairs. Of these, 912 had mismatched coefficients and one had reversed
+input order. These categories disappeared in the new graph, while
+2,164 unmatched pairs in the other two categories remained.
+On a common
+unfused cost of 25,488, the number of applied fusions rose from
+2,356 to 3,206, and the savings inside eight-point blocks rose
+from 12 to 42. The reduction is therefore $850+30=880$.
+The unmatched count describes one graph and gives no bound on further savings.
+
+\paragraph{Transfer to larger sizes.}
+We chose the rule on lengths through 256 and examined 512 during
+development. We then evaluated the frozen rule through 65,536.
+The baseline counts at the two target sizes were known during design.
+These tests concern transfer within one transform family.
+The \art{paper/search}{search tables} preserve the individual
+assignments and controls. No assertion of optimality extends beyond
+the enumerated choices.
+
+\paragraph{Independent modular check.}
+At $N=1{,}024$ a second exact matrix check covers all $4{,}194{,}304$
+real entries. For each matrix entry subtract the required Fourier coefficient,
+clear powers of two from its denominator and reduce
+modulo $z^{512}+1$. For each of the primes $998244353$ and
+$1004535809$ the residual polynomial of degree less than 512
+vanishes at all 512 roots. Hence each integer coefficient is
+divisible by the product of the two primes. Propagating absolute
+coefficient-sum bounds under addition and multiplication gives
+a residual bound of $385{,}370{,}803{,}003{,}836{,}112$, smaller than
+that product. All residuals are zero. This test reads the actual operations and does not use the recursive
+decomposition. Run \code{python3 -B bridge/direct.py 32 1024} to repeat it.
