@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.DS_Store
+*.o
+*.s
+*.slp
+*.proof
