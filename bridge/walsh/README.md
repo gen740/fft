@@ -1,21 +1,23 @@
-# Walsh 軸の位置を変えた二つの試験
+# Reordering Walsh axes in the 32-point FFT
 
-## 32 点の奇数側で回転の相手を入れ替える
+## Changing which odd-side frequencies share a butterfly
 
-`mirror.py` の着想は同じ角度の組を探す前に、どの周波数を同じ和差から作るかを変えること。32 点の奇数側 $H_2\otimes F_8$ で、各 Walsh 行について $c=1/\sqrt{2}$ とする。$x,y$ は 4 点の $V$ の二つの入力、$z,w$ は 8 点の $E$ の二つの入力で、$y,w$ には $i$ の積を含む。必要な四つの複素出力は
+In `mirror.py`, we change which frequencies come from the same butterfly before looking for pairs with matching rotation angles. On the odd side $H_2\otimes F_8$ of a 32-point transform, consider each Walsh row separately and set $c=1/\sqrt{2}$. Let $x,y$ be the inputs of the 4-point $V$ and $z,w$ the inputs of the 8-point $E$. Both $y,w$ include a factor of $i$. The four complex outputs are
 
 $$
 Y_1=x+y+c(z+w),\qquad Y_5=x+y-c(z+w),\qquad
 Y_3=x-y+c(w-z),\qquad Y_7=x-y-c(w-z).
 $$
 
-最初に $M_{\pm}=x\pm cz$ と $L_{\pm}=y\pm cw$ を作ると
+First form $M_{\pm}=x\pm cz$ and $L_{\pm}=y\pm cw$. Then
 
 $$
 (Y_1,Y_7)=(M_++L_+,M_+-L_+),\qquad
 (Y_5,Y_3)=(M_-+L_-,M_--L_-).
 $$
 
-従来は 1 と 5、3 と 7 が対だった。32 点の回転で 1 と 7、3 と 5 がそれぞれ余角になるので、折り返した比が一致する。各組の両レーンで 4 個の追加結合になり、回転時に選んだ倍率は後段の係数に含める。従来の 2 と 6 の回転結合も残る。$M,L$ の入力は両方とも直前の Walsh の最終軸の出力だから、$V,E$ 同士の組で使っていた二段結合の数も変わらない。$\pm cw$ の $i$ 倍は実虚の交換と符号にまとめる。
+The original pairs were 1 with 5 and 3 with 7. In the 32-point rotation, 1 with 7 and 3 with 5 give complementary angles, so each pair shares the same reduced ratio. The two pairs across both lanes yield four additional fusions. The following coefficients absorb the rotation scales. The existing fusion for 2 and 6 remains intact.
 
-32 点では実虚で合計4演算が減る。`check_slide.py` はこの区間を入力からの H₂ ⊗ F₈ の全係数で直接照合する。
+Both inputs of $M,L$ come from the last Walsh axis, preserving the number of two-stage fusions previously used for the $V,E$ pairs. The factor of $i$ in $\pm cw$ folds into a lane swap and sign choices.
+
+The 32-point transform saves four operations across the two lanes. `check_slide.py` directly verifies every coefficient of this block against $H_2\otimes F_8$.

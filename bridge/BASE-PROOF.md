@@ -1,17 +1,17 @@
-# 基底構成と隣接バタフライの結合（詳細）
+# Base construction and fusion of adjacent butterflies
 
-## 二段で 1 命令を節約する仕組み
+## Saving one instruction across two stages
 
-1 本の実数線を単位とする。下段 $a,b$ の値を
+Work with one real wire at a time. The two lower butterflies $a,b$ have outputs
 
 $$A_r=X+(-1)^r aY,\quad B_q=Z+(-1)^q bW,\qquad r,q\in\{0,1\}$$
 
-とする。$a,b$ はここでは係数も表す。上段 $u,v$ がそれぞれ $A_0,B_0$ と $A_1,B_1$ を受け、和差を取る。入力の符号は既知とする。下段で残す値は片側ずつ、異なる上段に届くように選ぶ。一方の上段 $i$ が $A_r$、もう一方 $j$ が $B_q$ を受ける。残したい上段の主出力は符号を吸収して
+Here $a,b$ also denote their coefficients. The upper butterflies $u,v$ take $A_0,B_0$ and $A_1,B_1$ respectively and form sums and differences with known input signs. Keep one output from each lower butterfly so they reach different upper butterflies. One upper butterfly $i$ receives $A_r$ and the other $j$ receives $B_q$. Including signs, the primary outputs we want are
 
 $$P_i=h(A_r+\sigma c B_{1-q}),\qquad
 P_j=k(A_{1-r}+\tau c B_q),\quad h,k,\sigma,\tau\in\{1,-1\}.$$
 
-中間値 $z=A_r+\epsilon c B_q$ を作る。$h,k$ は各 FMA に織り込む。
+Form $z=A_r+\epsilon c B_q$. Fold $h,k$ into the FMAs.
 
 $$
 P_i/h=
@@ -26,41 +26,41 @@ z-2(-1)^r aY &\tau=\epsilon.
 \end{cases}
 $$
 
-主出力は 2 命令、$z$ が 1 命令。上段の反対出力が必要なら、直接届いた項を利用し、$P=x+s c y$ から $2x-P$ か $P-2s c y$ を 1 命令で出す。下段も上段も対を作るだけなら計 8 命令。下段で二つを省き、中間値を 1 個増やすと計 7 命令。さらにこの上段を別の結合の下段にしても同じ差が加算される。各和差ノードは上段としても下段としても高々 1 組に入るためである。
+The primary outputs take two instructions and $z$ takes one. If the other upper output is needed, use the directly available term to recover it from $P=x+s c y$ as $2x-P$ or $P-2s c y$ in one instruction. Computing both outputs at each butterfly costs eight instructions. Omitting two lower outputs and introducing one intermediate brings this down to seven. If the upper pair also serves as the lower pair of another fusion, the savings add because each butterfly belongs to at most one pair in each role.
 
-下段自身が直前の結合の上段であれば、$X,Y$ の片方しか直接残らない。$X$ が残るとき $d_a=0$、$Y$ のとき 1。$Z,W$ に対して $d_b$ も同様。両側が制限されるときに上の $\epsilon$ が存在する必要十分条件は
+When a lower node was an upper node in the preceding fusion, only one of $X,Y$ remains directly available. Set $d_a=0$ if $X$ remains and 1 if $Y$ remains. Define $d_b$ similarly for $Z,W$. When both sides are constrained, a common $\epsilon$ exists if and only if
 
 $$d_a\mathbin{\oplus}d_b=[\sigma\ne\tau].$$
 
-片方以上が自由なら満たせる。上段の出力をどちらも必要とする場合、主出力の選び方を変えて右辺を調整できる。制約が衝突した場所は結合を外せば良い。下段が両方を発行し、次の制約が緩むので、外した場所が新たな違反を誘発しない。
+If either side is free, a choice always exists. When both upper outputs are required, changing which is primary can adjust the right-hand side. If constraints conflict, drop that fusion. Both lower outputs then become available, relaxing the next constraint without introducing another violation.
 
-### 特殊角を追加する
+### Special angles
 
-前後半の回転を $t=\tan(\pi/8)$ で書く。
+With $t=\tan(\pi/8)$ the rotations in the two angular ranges are
 
 $$
 (x+t y,\ y-t x),\qquad (y+t x,\ -x+t y).
 $$
 
-前者の第 1 出力と後者の第 2 出力を固定して使うと主出力はどちらも $P=\eta x+t y$、$\eta=\pm1$。同一の $t$ を使うので先の恒等式に入る。副出力 $S=y-\eta t x$ は、$x$ が来ていれば $t S=P-\eta(1+t^2)x$、$y$ が来ていれば $S/t=-P+(t+1/t)y$ を 1 命令で出す。次のノードはこの値を必ず係数付きの第 2 入力として使うので、係数の側に $1/t$ か $t$ を掛ければ良い。二つの主出力の選択を固定した分、末端にも偶奇条件が残る。
+Choose the first output of the first rotation and the second output of the second. Both primary outputs have the form $P=\eta x+t y$, with $\eta=\pm1$. The shared $t$ lets us apply the same identity. For the secondary output $S=y-\eta t x$, compute $t S=P-\eta(1+t^2)x$ if $x$ is available, or $S/t=-P+(t+1/t)y$ if $y$ is available. Either takes one instruction. The next node always consumes this value as its weighted second input, so multiply its coefficient by $1/t$ or $t$ respectively. Fixing the primary outputs leaves a parity constraint even at the end of a chain.
 
-## 結合場所と全長の証明
+## Fusion sites and proof for all lengths
 
-[構成プログラム](diamond.py) は [基本の構成](BASE-CASES.md) の終端を普通の Walsh バタフライに戻したグラフを使う。$H_g\otimes F_n$ から $(g,n/2)$ と $(2g,n/4)$ に分ける。終端 $n\le 2$ は $H_{gn}$。合成で $r=n/4$ とし、奇数側の二つの変換結果を $B,C$、$Z=iC$ とする。$k=0$ で $P,Q=B,Z$。$2k=r$ で $P,Q=B+Z,Z-B$ とし、この和差を E とする。その他の回転を R とする。$U$ は偶数枝の周波数 $k$ と $P$ の和差、$V$ は $k+r$ と $Q$ の和差。W は Walsh の隣接層。文字を下段 $a,b$、上段 $u,v$ の順に並べて次を使う。
+The [generator](diamond.py) starts from the [base construction](BASE-CASES.md) with ordinary Walsh butterflies restored at the leaves. Split $H_g\otimes F_n$ into subproblems $(g,n/2)$ and $(2g,n/4)$. For $n\le 2$ the leaf is $H_{gn}$. At a merge set $r=n/4$, denote the two odd-side results by $B,C$, and set $Z=iC$. For $k=0$ take $(P,Q)=(B,Z)$. For $2k=r$ take $(P,Q)=(B+Z,Z-B)$ and label these butterflies E. Label other rotations R. U combines even frequency $k$ with $P$, and V combines $k+r$ with $Q$. W denotes a Walsh butterfly. Each four-letter label lists lower nodes $a,b$ followed by upper nodes $u,v$.
 
-| 形 | 条件 | 結合数 |
+| Pattern | Location | Fusions |
 |---|---|---:|
-| WWWW | 長さ $2^d$ の各終端、各レーン | $(d-1)2^d/4$ |
-| VEUV | $n\ge8$ の合成で $k=n/8$ | $2g$ |
-| WWUU と WWVV | $n=4,g\ge2$。終端の最終軸の二つの結果を対にする | 計 $2g$ |
-| WWEE | $n=8,g\ge2$。奇数側の周波数 1 の対 | $g$ |
-| VVRR | $n\ge16$ の $k=n/16,3n/16$。奇数枝の二つの $V(0)$ から受ける | $2g$ |
+| WWWW | Each length-$2^d$ leaf, per lane | $(d-1)2^d/4$ |
+| VEUV | $k=n/8$ at merges with $n\ge8$ | $2g$ |
+| WWUU and WWVV | $n=4,g\ge2$, pairing outputs of the last leaf axis | $2g$ total |
+| WWEE | $n=8,g\ge2$, odd-side pair at frequency 1 | $g$ |
+| VVRR | $n\ge16$, $k=n/16,3n/16$, fed by two odd-side $V(0)$ nodes | $2g$ |
 
-VEUV では偶数枝の $V(0)$ の出力が $n/8,3n/8$。VVRR では奇数枝の $V(0)$ が $n/16,3n/16$。同じ 2 線が複数の結合で下段になることはない。VVRR の出力に続く U,V は特殊角の副出力を受け取るだけで、上表の次の結合の下段にはならない。
+For VEUV the even-side $V(0)$ produces frequencies $n/8,3n/8$. For VVRR the odd-side $V(0)$ produces $n/16,3n/16$. No pair of wires serves as the lower pair twice. The U,V nodes after VVRR consume the scaled secondary outputs and never serve as lower nodes in another fusion in this table.
 
-### 学習した規則の検算
+### Checking the learned rule
 
-一つの組でビット $q_D=0$ なら下段 $a$ の主出力を上段 $u$ に、$b$ の主出力を $v$ に送る。1 なら逆。$S_u$ は $u$ が次の結合で下段 $b$ を担当するとき 1、次がないときも含めそれ以外 0。$S_v$ も同じ。$I_b,I_v$ はそれぞれの出力が虚部のレーンなら 1。回転版で $q_D=1$ とするのは次の 3 行だけである。和差版では最後の行を除く。
+Within a pair, $q_D=0$ sends the primary output of $a$ to $u$ and that of $b$ to $v$. A 1 reverses the assignments. Set $S_u=1$ when $u$ serves as lower node $b$ in the next fusion, and 0 otherwise, including when there is no next fusion. Define $S_v$ likewise. $I_b,I_v$ indicate imaginary output lanes. In the rotation variant only the following rows give $q_D=1$. The sum/difference variant omits the last row.
 
 | $S_u$ | $S_v$ | $I_b$ | $I_v$ |
 |---:|---:|---:|---:|
@@ -68,32 +68,39 @@ VEUV では偶数枝の $V(0)$ の出力が $n/8,3n/8$。VVRR では奇数枝の
 |1|1|1|0|
 |0|0|1|0|
 
-下段の各ノードが直前の結合の $u$ なら、残る入力の添字 $d$ はそこでの $q_D$ そのもの、$v$ なら反転。上段ノードが次の結合の下段であれば、残す出力の添字は次の $q_D$ と自分の担当 $S$ の XOR になる。標準構成ではどの組も出力 0 が $u$、1 が $v$ に入る。上の規則をこれに代入して場合分けする。
+If a lower node was $u$ in the preceding fusion, its retained input index $d$ equals that fusion's $q_D$. For $v$ it is the complement. If an upper node becomes a lower node, its retained output index is the next $q_D$ XOR its role $S$. In the standard construction output 0 feeds $u$ and output 1 feeds $v$. Substituting the rule gives the following cases.
 
-* WWWW の内部では Walsh の軸を 0 から昇順に取る。二つの連続する軸 $l,l+1$ の結合では下段の入力ポートは同じ $l-1$ ビットで決まる。直前の組にとって次の下段担当は両方とも同じ $l+1$ ビットで、同一レーンなので規則の出力は 0。従って $d_a=d_b$。$l=0$ ならそもそも直前の制約がない。上段がさらに Walsh に続くときは同じ $l+2$ ビットで担当が決まる。次の二つの組の $q_D$ も等しい。相違が起こり得るのは、次の組がちょうど 3 軸終端の最後で下記の E の場合だけで、このときは $l=0$。
-* 最後の WWWW が WWUU または WWVV に続くとき、$l\ge1$ なら両方とも同じ周波数ビット 0 または 1 を持つので次の担当も同じ。WWUU は $q_D=0$。WWVV は回転版で、実レーンかつ次の二つの担当が同じなら $q_D=1$。異なる担当になるのは $n=16,g=1$ で VVRR に接続する 2 軸終端だけで、この終端自身の WWWW は $l=0$。したがって $l\ge1$ の場合は次の二つのビットも等しい。
-* WWEE へ続く場合、終端のビット 0 は周波数、1 は B と C、2 以上は並列の添字。E が必要なのは周波数 1 のみ。最後の WWWW の上段の担当が異なるのはちょうど 3 軸、$l=1$ のときで、実レーンで $q_D=1$。このとき次の二つの WWEE は実虚が異なる。WWEE の上段はどちらも VEUV の $b$、すなわち $S_u=S_v=1$。$iC$ のため下段 $b$ のレーンは上段と反対で、実レーンの WWEE だけで $q_D=1$ になる。これが担当の差をちょうど打ち消す。4 軸以上なら前後の担当もレーンも同じ。従って最後の WWWW は条件を満たす。WWEE 自身でも、下段が受けるポートの違いは 3 軸のときに限り生じ、直前の WWWW のレーンの差がこれを打ち消す。上段は VEUV の同じ側、両方の $iC$ の符号も同じ。
-* WWUU、WWVV の下段は対応する終端の同じポートを受け、直前の WWWW の担当も各組の中で同じなので $d_a=d_b$。上段の一方の入力が $iC$ のときも二つの符号は同じ。WWUU は自由に主出力を選べる。WWVV が VEUV に続くときは二つとも VEUV の $a$。VVRR に続くときは、$g\ge2$ なら二つとも B または二つとも C。$g=1$ だけは B と C が分かれるが、次の二つの VVRR では下段の実虚が逆で、回転版の規則の第 3 行が次の二つのビットを逆にする。したがって上段の二つの主出力の向きは一致する。
-* VVRR の主出力の符号差は 1。両方の下段が前の結合を受けるのは $n=16$ のときだけ。$g=1$ では上記の WWVV が B と C に分かれ、$q_D=0$。これにより $d_a\ne d_b$。$g\ge2$ では二つの WWVV のポートが同じで実虚が逆。規則の第 2、3 行によって実レーンだけで $q_D=1$ となり、やはり $d_a\ne d_b$。最後に VEUV は次の結合がなく、主出力の向きを自由に選べる。
+* **Inside WWWW.** Process Walsh axes in increasing order from 0. For axes $l,l+1$, the same bit at position $l-1$ determines both lower input ports. In the preceding pairs, the same bit at position $l+1$ determines both next roles. The lanes agree and the rule returns 0, so $d_a=d_b$. For $l=0$ there is no preceding constraint. If another Walsh axis follows, the same bit at $l+2$ determines both roles and the next two $q_D$ values agree. The only possible exception occurs when the next pair ends a three-axis leaf feeding E, where $l=0$.
+* **WWWW followed by WWUU or WWVV.** For $l\ge1$ the frequency bit is the same for both nodes, either 0 or 1, so the next roles agree. WWUU has $q_D=0$. In the rotation variant WWVV has $q_D=1$ for a real lane with matching next roles. The roles differ only in a two-axis leaf feeding VVRR at $n=16,g=1$, whose WWWW has $l=0$. Thus for $l\ge1$ the next two bits agree.
+* **WWWW followed by WWEE.** Leaf bit 0 selects frequency, bit 1 selects B or C, and higher bits index parallel copies. Only frequency 1 needs E. The upper roles in the last WWWW differ only for three axes with $l=1$, where the real lane has $q_D=1$. The next two WWEE pairs then use different lanes. Both upper nodes of WWEE serve as $b$ in VEUV, so $S_u=S_v=1$. Forming $iC$ swaps lanes for lower node $b$ relative to the upper lane, so only real-lane WWEE has $q_D=1$. This cancels the role difference. For four or more axes the roles and lanes agree on both sides. Thus the final WWWW satisfies the condition. In WWEE itself the lower input ports differ only for three axes, and the preceding WWWW lane difference cancels this. Both upper nodes serve on the same side of VEUV and both $iC$ signs agree.
+* **WWUU and WWVV.** Lower nodes receive matching leaf ports and the preceding WWWW roles agree within each pair, giving $d_a=d_b$. Even when one upper input is $iC$, the two signs agree. WWUU can choose either primary output. When WWVV feeds VEUV, both nodes serve as $a$. When it feeds VVRR with $g\ge2$, both are B or both are C. Only for $g=1$ do they split between B and C. The lower lanes in the next two VVRR pairs are reversed, so the third row of the rotation rule flips the next two bits relative to each other. The upper primary orientations therefore agree.
+* **VVRR and VEUV.** The sign difference bit for VVRR is 1. Both lower nodes have preceding fusions only for $n=16$. At $g=1$ the WWVV above splits into B and C with $q_D=0$, giving $d_a\ne d_b$. At $g\ge2$ the two WWVV pairs have matching ports and opposite lanes. Rows two and three give $q_D=1$ only on the real lane, again yielding $d_a\ne d_b$. Finally VEUV has no following fusion, so its primary orientations are free.
 
-これで全候補を同時に使える。回転版を除いた場合は VVRR が消え、WWVV は両方とも VEUV に入るか末端になるので、規則の第 3 行は不要。
+All candidates can therefore be used simultaneously. Without rotation fusion, VVRR disappears and the WWVV outputs either both feed VEUV or both terminate. The third row is then unnecessary.
 
-### 費用の合計
+### Total cost
 
-終端の WWWW を全部使うと、Walsh 終端を $(3d+1)2^d/4$ で実装したのと同額。先の手設計の $H_8$ だけを 19 にする特例を外すと、複素の全体は $(5m-3)N/2+2$。[終端の数え上げ](BASE-CASES.md) を参照。サイズ指数が $h$ 段小さい節点への並列数の重み付き個数は $A_0=1,A_1=1,A_h=A_{h-1}+2A_{h-2}=(2^{h+1}+(-1)^h)/3$。$e=(-1)^m$ とする。VEUV は $2\sum_{h=0}^{m-3}A_h=(N-e-3)/3$。WWUU と WWVV は $2(A_{m-2}-1)=(N+2e-6)/3$。WWEE は $A_{m-3}-1=(N/4-e-3)/3$。合計 $3N/4-4$ を引くと $D_m$。VVRR の $2\sum_{h=0}^{m-4}A_h=(N/2+e-3)/3$ を引くと $R_m$。
+Using all leaf WWWW fusions gives the Walsh leaf cost $(3d+1)2^d/4$. Removing the special hand-designed 19-operation $H_8$ gives a total complex cost of $(5m-3)N/2+2$. See the [leaf count](BASE-CASES.md).
 
+Weighting nodes by their parallel multiplicity, the number at a size exponent reduced by $h$ is $A_0=1,A_1=1,A_h=A_{h-1}+2A_{h-2}=(2^{h+1}+(-1)^h)/3$. Write $e=(-1)^m$.
 
-## 8 点のうち二つの対を残す
+* VEUV contributes $2\sum_{h=0}^{m-3}A_h=(N-e-3)/3$.
+* WWUU and WWVV contribute $2(A_{m-2}-1)=(N+2e-6)/3$.
+* WWEE contributes $A_{m-3}-1=(N/4-e-3)/3$.
 
-[19 命令の回路](fused.py) を考える。最初の和を
+Subtracting their combined $3N/4-4$ gives $D_m$. Subtracting another $2\sum_{h=0}^{m-4}A_h=(N/2+e-3)/3$ for VVRR gives $R_m$.
+
+## Retaining two pairs in an 8-point block
+
+In the [19-instruction circuit](fused.py), write the initial sums and differences as
 
 $$
 l=z_4-z_2,\quad b=z_3+z_5,\quad c=z_0+z_6,\quad d=z_7-z_1,\quad
 e=b+c,\quad h=l+d
 $$
 
-とする。出力を $y=H_8 z$ とすると $y_7=2e-y_0$、$y_3=y_4+2h$。したがって $y_0,y_4$ だけ先に作って $y_7,y_3$ を省くと、ほかの四つの出力と合わせて 17 命令。これに対して通常の二段結合で 8 点を作ると全てで 20、同じ二つを省いて 18。しかも省いた二つを使う次段が必要とする直前の入力の一方が、すでに $e$ または $\pm h$ として残っている。
+For $y=H_8 z$, we have $y_7=2e-y_0$ and $y_3=y_4+2h$. Forming $y_0,y_4$ and omitting $y_7,y_3$ costs 17 instructions including the other four outputs. Ordinary two-stage fusion costs 20 for all eight outputs or 18 with the same two omitted. The next stage also needs one of the preceding inputs for each omitted output. These are already available as $e$ or $\pm h$.
 
-通常の最終層では行番号が 4 だけ違う対を取る。ビット列として添字を扱う。欲しい二つの主出力を $u,v$ とする。 $T$ を $T(4)=7$、$T(u\oplus v)=4$ を満たす可逆な二進線形写像とし、第 3 の基底を 1 に移す。$z_i=(-1)^{\langle Tu,i\rangle}x_{T^\top i}$ と置くと、変換行 $j$ は $y_{T(j\oplus u)}$ と一致する。従って主出力の対はそれぞれ $(0,7)$ と $(4,3)$ へ移る。入力の負号は最初の加減で処理する。$e$ は元の第 1 入力、$\pm h$ は第 2 入力で、$h$ の符号も加減に組み込める。
+The ordinary last layer pairs rows whose indices differ by 4. Treat indices as bit vectors and call the desired primary outputs $u,v$. Choose an invertible binary linear map $T$ with $T(4)=7$ and $T(u\oplus v)=4$, mapping a third basis vector to 1. Set $z_i=(-1)^{\langle Tu,i\rangle}x_{T^\top i}$. Transform row $j$ then equals $y_{T(j\oplus u)}$. The two primary pairs map to $(0,7)$ and $(4,3)$. Absorb input signs into the first additions and subtractions. The original first input is $e$ and the second is $\pm h$, whose sign also folds into the arithmetic.
 
-複素の場合、二つの対だけ必要となるのは 8 点の合成に並列数 2 で到達し、その奇数枝で $H_8$ を使うとき。周波数 1 が E に入り、$iC$ によって実部と虚部が交差するため、虚部では $u,v$ に対応させる対の順を逆転する。これにより E の二つの入力側が同じ種類を保持し、上記の偶奇条件 を満たす。次の VEUV で使う主出力の向きはそのまま。サイズ指数を $m-3$ 減らす経路で奇数枝をちょうど 1 回選べばよく、経路数は $\max(0,m-4)$。両レーン合わせて $2\max(0,m-4)$ 命令減る。
+In the complex case only two pairs are needed when an 8-point merge has parallel multiplicity 2 and uses $H_8$ on its odd side. Frequency 1 feeds E, where $iC$ crosses the lanes. Reverse the pair assignment to $u,v$ in the imaginary lane. Both inputs of E then retain the same kind of value, satisfying the parity condition without changing the primary orientations of the following VEUV. A path reducing the size exponent by $m-3$ must choose the odd branch exactly once. There are $\max(0,m-4)$ such paths, saving $2\max(0,m-4)$ instructions across both lanes.

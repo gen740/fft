@@ -15,6 +15,14 @@ Each scalar add, subtract, multiply or FMA costs one; constants are precomputed.
 
 [Derivation](bridge/README.md) · [Proof](bridge/PROOF.md) · [All counts](bridge/results/counts.csv) · [Prior art](bridge/PRIOR-ART.md)
 
+## Where do the savings come from?
+
+In the 64-point FFT, follow the butterflies for indices **1 and 9**. The first two stages skip eight intermediate values (orange). Four shared values (blue) let the rotations use the retained inputs directly. This group takes **20 operations instead of 24**. Both counts exclude the same 16 final operations.
+
+![Before and after fusion for k = 1 and 9. The three stages change from 8 + 8 + 8 operations to 4 + 6 + 10.](assets/fft64-fusion.png)
+
+The full 64-point circuit takes **796 operations** (226 adds or subtracts and 570 FMAs), down from 912 in the unfused reference circuit. The smaller example below shows how one pair of adjacent stages saves a single operation.
+
 ![Two lower intermediates are eliminated and one shared intermediate replaces them, reducing eight operations to seven](assets/shared-intermediate.png)
 
 The local identity is known; the crossed-rotation arrangement makes it compatible across recursive boundaries. [Alignment of the general-angle rotations](assets/crossed-rotations.png).

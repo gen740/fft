@@ -1,25 +1,27 @@
-# 係数 7/3 の複素 FFT
+# A complex FFT with leading coefficient 7/3
 
-## 契約
+## Transform and cost model
 
-$N=2^m$、$X_k=\sum_{j=0}^{N-1}x_j\exp(2\pi i jk/N)$。複素数の実虚を独立の実入力に分ける。正指数、自然順、無正規化。$N=1$ は配線のみ。各実加減算、実乗算、実 FMA を 1 回とする。従来と同様にゲート内の符号を選べる。命令列に現れる形は $\pm x\pm c y$ のみで、単独の乗算は 0。内部倍率は消費する係数に含める。係数を作る計算は入力非依存であり、命令列の外にある。入力依存の項、復元、全出力を含めた回数を $T_m$ と書く。IEEE 754 の各演算の丸めまで直接 DFT と一致させる主張は含まない。
+Let $N=2^m$ and $X_k=\sum_{j=0}^{N-1}x_j\exp(2\pi i jk/N)$. Real and imaginary parts are independent real inputs. The transform uses a positive exponent and returns unnormalized outputs in natural order. For $N=1$, wiring suffices.
 
-## 再帰で使う形
+Each real addition, subtraction, multiplication or FMA costs one operation. Gates can select operand signs. Every instruction has the form $\pm x\pm c y$, so there are no standalone multiplications. Consumers absorb internal scale factors into their coefficients. Constants are independent of the data and computed in advance. $T_m$ counts all data-dependent work, including recovery and every output. The identities hold in exact arithmetic. IEEE 754 rounding can differ from a direct DFT.
 
-$n=2^j$、$r=n/4$。$j\ge6$ では以下の三つの DFT を取る。各添字は $n$ で剰余化する。
+## Recursive decomposition
+
+Write $n=2^j$ and $r=n/4$. For $j\ge6$, form three DFTs with input indices taken modulo $n$.
 
 $$
 A=F_{2r}(x_{2l}),\quad D=F_r(x_{4l+1}),\quad G=F_r(x_{4l-1}).
 $$
 
-$0\le k<r$ ごとに $B=D_k+G_k,\ C=D_k-G_k,\ Z=iC,\ \theta=2\pi k/n$ と置く。$\alpha=\cos\theta,\ \beta=\sin\theta$。偶数項は周波数 $2r$ 周期、二つの奇数枝の因子は $\exp(\pm i\theta)$ で、周波数を $r$ 進めるごとに $\pm i$ が掛かる。従って、求める出力は順に
+For $0\le k<r$, set $B=D_k+G_k,\ C=D_k-G_k,\ Z=iC,\ \theta=2\pi k/n$ and $\alpha=\cos\theta,\ \beta=\sin\theta$. The even branch has period $2r$ in frequency. The odd branches carry factors $\exp(\pm i\theta)$, which pick up factors of $\pm i$ whenever the frequency increases by $r$. In each pair below the first output takes the plus sign.
 
 $$
  X_{k},X_{k+2r}=A_k\pm(\alpha B+\beta Z),\qquad
  X_{k+r},X_{k+3r}=A_{k+r}\pm(-\beta B+\alpha Z).
 $$
 
-この分解と奇数枝の DFT の後で和差を取る順序は [Alman–Rao, Algorithm 2](https://arxiv.org/pdf/2211.06459#page=7) にある。ここで二つの実和差を H、最終の和差を U,V と呼ぶ。$k=0$ は回転不要。$2k=r$ は $c=1/\sqrt2$ で、$B+Z,Z-B$ を作る和差 E を使う。一般角では
+[Alman–Rao, Algorithm 2](https://arxiv.org/pdf/2211.06459#page=7) gives this decomposition with sums and differences taken after the odd-branch DFTs. Call the two real sum/difference butterflies H and the final butterflies U and V. At $k=0$ no rotation is needed. At $2k=r$ use $c=1/\sqrt2$ and butterflies E to form $B+Z,Z-B$. At general angles define
 
 $$
  c=\max(\alpha,\beta),\qquad t=\min(\alpha,\beta)/c,\qquad
@@ -27,17 +29,17 @@ $$
  \begin{cases}(x+ty,y-tx)&2k<r,\\(y+tx,-x+ty)&2k>r.\end{cases}
 $$
 
-$P=(\alpha B+\beta Z)/c, Q=(-\beta B+\alpha Z)/c$ とすると
+For $P=(\alpha B+\beta Z)/c, Q=(-\beta B+\alpha Z)/c$, we have
 
 $$
  R(B_R,-C_I)=(P_R,Q_R),\qquad R(C_R,-B_I)=(Q_I,-P_I).
 $$
 
-添字 $R,I$ は実部と虚部。この二行目で実虚と出力の役割を変える。どちらの回転も第 1 入力は実部側の H から、第 2 入力は虚部側の H から受ける。二つの回転の係数は同じ $t$ で向きも等しい。E の場合は $(B_R,-C_I)$ と $(C_R,B_I)$ の和差がそれぞれ $(P_R,-Q_R)$ と $(P_I,Q_I)$ になる。最後は $A_k\pm cP,A_{k+r}\pm cQ$。負号は消費側の符号に含める。
+Subscripts $R,I$ denote real and imaginary parts. The second rotation swaps the roles of the components and outputs. Both rotations now take their first input from the real H and their second from the imaginary H. They share the coefficient $t$ and orientation. For E, the sums and differences of $(B_R,-C_I)$ and $(C_R,B_I)$ give $(P_R,-Q_R)$ and $(P_I,Q_I)$ respectively. The final butterflies compute $A_k\pm cP,A_{k+r}\pm cQ$, absorbing signs at the point of use.
 
-## 二段の恒等式とその両側での利用
+## Fusing both sides of a stage
 
-[前の構成](BASE-CASES.md) の基本式を再掲する。下段二つを $A_h=X+(-1)^h aY, B_l=Z+(-1)^l bW$ とし、上段二つが下段の異なる出力を受け取る。下段では $A_h,B_l$ を残す。両者が別々の上段へ行くようにする。出力全体の符号を取り除いた上段の主出力を $p=A_h+\sigma cB_{1-l}, q=A_{1-h}+\tau c B_l$ とする。$\epsilon=\pm1$ に対し $z=A_h+\epsilon cB_l$ と置けば
+Recall the identity from the [base construction](BASE-CASES.md). Write the lower butterflies as $A_h=X+(-1)^h aY, B_l=Z+(-1)^l bW$. Each upper butterfly takes a different output from each lower butterfly. Retain $A_h,B_l$ so that they feed different upper butterflies. After factoring out overall signs, their primary outputs are $p=A_h+\sigma cB_{1-l}, q=A_{1-h}+\tau c B_l$. For $\epsilon=\pm1$, set $z=A_h+\epsilon cB_l$. Then
 
 $$
 p=\begin{cases}z+2\sigma c Z&\sigma\ne\epsilon,\\z-2\sigma c(-1)^l bW&\sigma=\epsilon,\end{cases}
@@ -45,74 +47,76 @@ p=\begin{cases}z+2\sigma c Z&\sigma\ne\epsilon,\\z-2\sigma c(-1)^l bW&\sigma=\ep
 q=\begin{cases}2X-z&\tau\ne\epsilon,\\z-2(-1)^h aY&\tau=\epsilon.\end{cases}
 $$
 
-右辺はいずれも分配則で成立する。下段の 2 出力を省き $z$ を 1 本増やす。上段で反対出力も必要なら、直接残った入力を使って $2x-p$ または $p-2s c y$ を 1 回で作る。次の結合によって上段の反対出力も省くことができる。この場合にも、各結合が新たに作る中間値は 1 個、下段から省く値は 2 個のままである。各ノードが下段として高々 1 組、上段として高々 1 組であることが重要である。
+Expansion verifies each case. We omit two lower outputs and add one shared value $z$. If the other upper output is needed, a retained input gives it in one operation as $2x-p$ or $p-2s c y$. A subsequent fusion can omit this output too. Each fusion still introduces one intermediate and removes two distinct lower outputs. Each node participates in at most one fusion as a lower node and at most one as an upper node.
 
-先行結合で $X,Y$ の一方、$Z,W$ の一方しか利用できないとき、第 2 入力だけが利用できればそれぞれ $d_a,d_b=1$、第 1 入力なら 0 とする。上の二つの分岐で $\epsilon$ が一致する条件は
+Suppose a preceding fusion leaves only one of $X,Y$ and one of $Z,W$ available. Let $d_a,d_b$ each be 1 if only the second input survives and 0 if only the first survives. The two cases above admit the same $\epsilon$ exactly when
 
 $$d_a\oplus d_b=[\sigma\ne\tau].$$
 
-片側の両入力が残っていれば他方に合わせられる。
+If either side retains both inputs, it can match the other side.
 
-### 一般角の副出力
+### Secondary outputs at general angles
 
-主出力を $p=\eta x+ty$、副出力を $s=y-\eta tx$ とする。前半の角度なら $\eta=1$ で第 1 出力が主、後半なら $\eta=-1$ で第 2 出力が主。上で使った $p$ の全体符号はここで元に戻して考える。
+Write the primary output as $p=\eta x+ty$ and the secondary as $s=y-\eta tx$. In the first angular range $\eta=1$ and the first output is primary. In the second $\eta=-1$ and the second output is primary. Restore the overall sign of $p$ here.
 
 $$
 ts=p-\eta(1+t^2)x,\qquad s/t=-p+(t+1/t)y.
 $$
 
-直接の入力が $x$ なら左、$y$ なら右を 1 回だけ使う。$0<t<1$ なので常に定義される。物理線が $\gamma s$ のとき、直後の U または V の第 2 入力の係数を $c/\gamma$ に変更する。**この U,V がさらに親の H との結合で下段になったときも** $2a,2cb$ などの補正に変更後の物理係数を使う。[実装](bridge.py) では参照回路を書き出した後、該当セルの係数をその場で置き換える。グラフは一度だけ発行する。回転出力の唯一の用途はこの U,V であり、出力線に倍率を残す経路はない。
+Use the left identity if $x$ is available and the right if $y$ is available. Either costs one operation and $0<t<1$. When the wire carries $\gamma s$, change the second-input coefficient of the following U or V to $c/\gamma$. **If that U or V is also a lower node in a fusion with its parent's H**, corrections such as $2a,2cb$ must use the updated physical coefficient. The [implementation](bridge.py) writes the reference circuit first, then updates the cell coefficient in place during a single emission pass. Only U and V consume rotation outputs, so no scale factor survives at the final outputs.
 
-## 向きを任意長で同時に選べる理由
+## Compatible orientations at every length
 
-グラフの各結合を $(a,b;u,v)$ と書く。向き $q$ は $a$ の残す出力を $u$ に送るとき 0、$v$ に送るとき 1。$b$ は逆にする。[固定の向きの表](rules.py) の入力は順に、下段 $a$ が虚部、上段 $u,v$ がそれぞれ次の $b$、下段 $a$ が W、上段 $u$ が H、下段 $b$ が E の 6 ビットである。集めた順に最下位ビットから詰め直すと、1 を返すアドレスは 0, 1, 8, 11, 14, 32, 38。未出の行も含めそれ以外は 0。下表は大きな再帰段で現れる部分である。
+Write each fusion as $(a,b;u,v)$. Orientation $q=0$ sends the retained output of $a$ to $u$, and $q=1$ sends it to $v$. The retained output of $b$ goes the other way. The [fixed lookup table](rules.py) takes six bits, from least to most significant. They indicate whether $a$ is imaginary, whether $u$ and $v$ respectively serve as the next $b$, whether $a$ is W, whether $u$ is H, and whether $b$ is E. Addresses 0, 1, 8, 11, 14, 32 and 38 return 1. All others, including unseen cases, return 0. The following rows occur in the large recursive merges.
 
-| 下段 → 上段 | $q$ | 同時に成立する条件 |
+| Lower → upper | $q$ | Compatibility condition |
 |---|---:|---|
-| U,U または V,V → H,H | 0 | $u$ が H の行は常に 0 |
-| H,H → R,R | 1 | $a$ は実部、回転の次に結合はない |
-| H,H → E,E | 0 | 両方の E が次の $b$ |
-| V,E → U,V | 実部 1、虚部 0 | 次の役割は両方同じ |
+| U,U or V,V → H,H | 0 | Every row with H at $u$ returns 0 |
+| H,H → R,R | 1 | $a$ is real and the rotations have no outgoing fusion |
+| H,H → E,E | 0 | Both E nodes serve as the next $b$ |
+| V,E → U,V | Real 1, imaginary 0 | Both upper nodes have the same next role |
 
-以下は $j\ge6$ の帰納ステップである。
+The induction step for $j\ge6$ has four parts.
 
-1. 長さ $r$ の二つの奇数枝の出力対は、同じ周波数 $k$ と $k+r/2$ を同じ順で作る。両枝は同じ回路を使う。対応する U 同士または V 同士を下段に、H,H を上段にする。前段の結合で下段の両方が制限されるのは両枝の同じ VEUV から来る場合である。両方の $d$ は等しい。VEUV の向きは、出力が次の下段 $a$ であっても $b$ であっても同じで、各枝内部の左右の役割は一致する。二つの H が一般角の R に続けばいずれも差を主出力とする。従って $\sigma=\tau$。$k=0$ と $r/2$ の対では 0 の H の主出力を自由に選べる。
-2. その H を下段に、同じ周波数の二つの R または E を上段に使う。両下段では先行結合の $q=0$ と周波数ポートが一致するので $d_a=d_b$。一般角では対の回転係数、向き、入力符号が一致する。E では第 2 入力の符号が逆だが、後続 VEUV の実虚で向きが反転するため選ぶ主出力も逆になり、符号差を相殺する。
-3. $k=r/2$ の U,V は偶数枝の $V(0)$ と E から来る。$V(0)$ は両入力とも使えるので、後段にどの主出力を求められても補正を選べる。大きな再帰段の U,V がその親でどのように使われるかは、根なら自由、偶数枝なら $V(0)$ のみが VEUV に参加、奇数枝なら全てが H,H に接続、のいずれかである。どの場合も VEUV の二つの上段は同じ次の役割を持つ。一般角の回転には U,V からの逆向きの制約がない。
-4. この追加接続は小さい基底の最終 U,V でも同様である。長さ 16 と 32 の最終 U,V で上段として既に結合しているものは $k=n/8$ の VEUV だけである。従って根、偶数枝、奇数枝のどれでも既存の内部規則はそのまま使える。小さい基底は実際の全配線を検査できる有限問題で、16 と 32 が奇数枝に入る場合まで含む $m\le7$ は [行列照合](results/matrix.csv) と [局所証明](results/counts.csv) の双方で確認した。内部の 8 点以下のセルが直接、任意に大きい親へ接続することはない。
+1. The two length-$r$ odd branches use identical circuits and produce frequency pairs $k,k+r/2$ in the same order. Fuse matching U or V nodes into H,H. Both lower nodes are constrained only when the same VEUV fusion precedes them in both branches. Their $d$ bits agree because the VEUV orientation is independent of whether its outputs next serve as $a$ or $b$, and the internal roles match. When both H nodes feed general-angle rotations, both select the difference as primary, so $\sigma=\tau$. For the pair $0,r/2$, the H at zero can choose either primary output.
+2. Use those H nodes as the lower pair for the two R or E nodes at the same frequency. The preceding orientations are both zero and the frequency ports match, giving $d_a=d_b$. General-angle rotations have matching coefficients, orientations and input signs. For E the second-input signs differ. The following VEUV orientations reverse between real and imaginary lanes, reversing the selected primary outputs and canceling the sign difference.
+3. At $k=r/2$, U and V take inputs from the even branch's $V(0)$ and from E. Both inputs of $V(0)$ are available, so either primary-output choice admits a correction. At the root the final U,V are free. In an even branch only $V(0)$ participates in VEUV. In an odd branch all final butterflies feed H,H. In every case the two upper nodes of VEUV have the same next role. General-angle rotations impose no backward constraint from U,V.
+4. The same connections work at the base cases. At lengths 16 and 32, the only final U,V already fused as upper nodes belong to VEUV at $k=n/8$. Their internal rules work unchanged at the root or in either type of branch. The finite base wiring can be checked exhaustively. Both [matrix comparisons](results/matrix.csv) and [local proofs](results/counts.csv) cover $m\le7$, including 16 and 32 as odd branches. Internal cells of size at most 8 never connect directly to arbitrarily large parents.
 
-## 小さい基底
+## Small cases
 
-$m=1,2$ は 4,16 回。$m=3$ は 2 点の奇数枝二つに H を重ね、H と E の実虚を交差させ、さらに VEUV を重ねて 47 回。$m=4,5$ の奇数枝には従来の $H_2\otimes F_{n/4}$ を使う。偶数枝にはそれぞれ 47 回、127 回の回路を使う。
+The cases $m=1,2$ cost 4 and 16 operations. At $m=3$, fuse the two length-2 odd branches with H, cross the real and imaginary lanes between H and E, then fuse VEUV for a total of 47. For $m=4,5$ the odd side uses the earlier $H_2\otimes F_{n/4}$ construction. The even branches cost 47 and 127 respectively.
 
-32 点だけは奇数枝の $F_8$ の奇数周波数について、$x\pm y$ と $z\pm w$ を先に作る順序を変える。$c=1/\sqrt2$ として $M_\pm=x\pm cz,L_\pm=y\pm cw$ を先に作れば $(Y_1,Y_7)=M_+\pm L_+$、$(Y_5,Y_3)=M_-\pm L_-$。詳細は [四つの周波数の式](walsh/README.md)。これで余角の組が同じ和差から出る。1 と 7、3 と 5 の 2 組で実虚それぞれ 1 回、合計 4 回減る。8 点 Walsh 部分回路が仮想的に保持した 2 入力の順序も、固定のポートに従って選ぶ。
+Only at length 32, reorder the odd frequencies of the odd-side $F_8$. Instead of forming $x\pm y$ and $z\pm w$ first, set $c=1/\sqrt2$ and form $M_\pm=x\pm cz,L_\pm=y\pm cw$. Then $(Y_1,Y_7)=M_+\pm L_+$ and $(Y_5,Y_3)=M_-\pm L_-$. See the [four frequency identities](walsh/README.md). Complementary angles now come from the same butterflies. Each of the pairs 1 and 7, 3 and 5 saves one operation per lane, four in total. The fixed ports also determine the order of the two virtually retained inputs of the 8-point Walsh subcircuit.
 
-| $n$ | 未結合参照 | 結合数 | 8 点部分回路の追加減 | $T_m$ | 加減 | 非単位 FMA |
+| $n$ | Unfused reference | Fusions | Extra savings from 8-point blocks | $T_m$ | Adds/subtracts | Non-unit FMAs |
 |---:|---:|---:|---:|---:|---:|---:|
 | 8 | 52 | 5 | 0 | 47 | 29 | 18 |
 | 16 | 144 | 17 | 0 | 127 | 53 | 74 |
 | 32 | 372 | 47 | 2 | 323 | 105 | 218 |
 
-## 再帰式と通常 FLOP
+## Recurrence and conventional FLOPs
 
-$j\ge6$。H は $4r$ 回、回転と E で $4(r-1)$ 回、U,V で $8r$ 回。合流原価は $4n-4$。子の最後の実スカラー和差は片枝で $r$ 個あり、もう一方の同じ和差と H を介して $r$ 組結合できる。H の後は一般角で $r-2$ 組、E で 1 組。さらに VEUV が 2 組ある。差し引きは $r+(r-1)+2=n/2+1$。結合が前段と後段に重複しても、各結合で省く二つの出力は互いに異なる。
+For $j\ge6$, H costs $4r$, rotations and E cost $4(r-1)$, and U,V cost $8r$. The unfused merge costs $4n-4$. Each odd branch ends in $r$ scalar butterflies. Matching them across branches through H yields $r$ fusions. After H there are $r-2$ general-angle fusions and one E fusion. Two more come from VEUV. The saving is $r+(r-1)+2=n/2+1$. Even when successive fusions share a stage, each removes a distinct pair of outputs.
 
 $$
  T_j=T_{j-1}+2T_{j-2}+7n/2-5,\qquad T_4=127,\quad T_5=323.
 $$
 
-$T_j=(a j+b)2^j+d+e(-1)^j$ を代入すると $3a/2=7/2$、$-2d=-5$。初期値を入れて $m\ge4$ では
+Substituting $T_j=(a j+b)2^j+d+e(-1)^j$ gives $3a/2=7/2$ and $-2d=-5$. Applying the initial conditions gives, for $m\ge4$,
 
 $$\boxed{T_m=\left(\frac73m-\frac{233}{144}\right)N+\frac52+\frac{19}{18}(-1)^m.}$$
 
-加減算のみの数を $A_j$ とする。奇数枝二つの $k=0$ の U,V では子の反対出力を省くので計 8 加減減る。H の前の $r$ 組では中央の和が各 1、H の後の E で 1。合流の $k=0$ で 8 増え、偶数枝の $V(0)$ は VEUV で反対出力 2 加減を省く。一般角の補正とそれ以外の復元は非単位係数である。例えば $2t=1$ なら $\exp(2i\theta)$ が有理実部を持ち、その 2 倍が非整数の有理数になるが、根の和は代数的整数なので不可能。$2\min(\alpha,\beta)=1$ に要る角度は 2 冪分割にはない。$c/t=1$ なら $s=\min(\alpha,\beta)$ は $s^2+s-1=0$ を満たすが、もう一つの根は $-1$ より小さい。2 冪分割の正弦の代数共役はすべて余弦として表せて $[-1,1]$ に入るので、これも起こらない。$c/t>1/2$、$1+t^2>1$、$t+1/t>1$ も使う。したがって
+Let $A_j$ count additions and subtractions alone. Omitting the opposite outputs of the two odd branches at $k=0$ saves eight additions or subtractions across U,V. Each of the $r$ fusions before H introduces one central sum, and E after H introduces one more. The merge at $k=0$ adds eight, while VEUV removes two opposite outputs from the even branch's $V(0)$.
+
+General-angle corrections and the remaining recoveries use non-unit coefficients. For example, if $2t=1$, twice the real part of $\exp(2i\theta)$ would be rational but nonintegral, impossible for a sum of roots of unity. The angles required for $2\min(\alpha,\beta)=1$ do not occur on a power-of-two grid. If $c/t=1$, then $s=\min(\alpha,\beta)$ satisfies $s^2+s-1=0$, whose other root is below $-1$. All algebraic conjugates of such a sine are cosines in $[-1,1]$, ruling this out. We also use $c/t>1/2$, $1+t^2>1$ and $t+1/t>1$. Hence
 
 $$
  A_j=A_{j-1}+2A_{j-2}+n/4-1,\quad A_4=53,\quad A_5=105.
 $$
 
-$A_m=((24m+359)N+72+280(-1)^m)/144$。非単位 FMA は $T_m-A_m$。同じ回路を FMA だけ 2 回に換算すると
+Solving gives $A_m=((24m+359)N+72+280(-1)^m)/144$. The number of non-unit FMAs is $T_m-A_m$. Counting each FMA as two FLOPs gives
 
 $$\boxed{2T_m-A_m=\left(\frac92m-\frac{275}{48}\right)N+\frac92+\frac16(-1)^m.}$$
 
-この式は通常 FLOP を最適化した FFT に対する改善を意味しない。各式は記号検査の採点器から独立である。
+This count does not imply an improvement over FFTs optimized for conventional FLOPs. The derivations are independent of the symbolic verifier's scoring routine.
