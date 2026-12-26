@@ -1,4 +1,5 @@
 """Compile the FMA proofs in a fresh directory with Lean's standard library only."""
+import argparse
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import os
@@ -6,11 +7,15 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parent
-MODULES = ("Split", "Butterfly", "Rotation", "Merge", "Count", "Recursive")
+MODULES = ("Split", "Butterfly", "Rotation", "Merge", "Count", "Recursive", "Reflect")
 ALLOWED = {"propext", "Classical.choice", "Quot.sound"}
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--reflect-audit", action="store_true",
+                        help="also compare generated graph inventories with Lean")
+    args = parser.parse_args()
     pin = (ROOT.parent / "lean-toolchain").read_text().strip()
     with TemporaryDirectory() as build:
         env = dict(os.environ, LEAN_PATH=build, ELAN_TOOLCHAIN=pin)
@@ -36,6 +41,15 @@ def main():
                 axioms = line.split("depends on axioms: ", 1)[1].strip("[]").split(", ")
                 if not set(axioms) <= ALLOWED:
                     sys.exit("unexpected axioms in " + file)
+
+        if args.reflect_audit:
+            audit = Path(build) / "Audit.lean"
+            with audit.open("w") as out:
+                subprocess.run([sys.executable, "-B", "-m", "reflect.audit"],
+                               cwd=ROOT.parents[1], stdout=out, check=True)
+            subprocess.run(["lean", "-j1", "-DwarningAsError=true", audit.name],
+                           cwd=build, env=env, check=True)
+            print("Reflect graph inventories verified.")
 
 
 if __name__ == "__main__":

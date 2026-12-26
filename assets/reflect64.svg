@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="652" viewBox="0 0 880 652" font-family="Arial, Helvetica, sans-serif"><title>Reflect FFT, 64 points. Two rotations and a pair of sums.</title><rect width="880" height="652" fill="white"/>
+<g transform="translate(0 0)"><rect x="12" y="10" width="856" height="48" rx="7" fill="#edf5fa"/>
+<text x="34" y="42" text-anchor="start" fill="#132e46" font-size="24" font-weight="bold">Before</text>
+<text x="420" y="41" text-anchor="middle" fill="#b3430a" font-size="20" font-weight="bold">Omit Q and U</text>
+<text x="848" y="42" text-anchor="end" fill="#132e46" font-size="22" font-weight="bold">4 FMAs + 2 adds</text>
+<path d="M70 103 L280 165" stroke="white" stroke-width="6"/>
+<path d="M70 103 L280 165" stroke="#6887a0" stroke-width="2.2"/>
+<path d="M70 165 L280 165" stroke="white" stroke-width="6"/>
+<path d="M70 165 L280 165" stroke="#6887a0" stroke-width="2.2"/>
+<path d="M70 227 L280 227" stroke="white" stroke-width="6"/>
+<path d="M70 227 L280 227" stroke="#6887a0" stroke-width="2.2"/>
+<path d="M70 289 L280 227" stroke="white" stroke-width="6"/>
+<path d="M70 289 L280 227" stroke="#6887a0" stroke-width="2.2"/>
+<path d="M70 103 L280 103" stroke="white" stroke-width="6"/>
+<path d="M70 103 L280 103" stroke="#6887a0" stroke-width="2.2"/>
+<path d="M70 165 L280 103" stroke="white" stroke-width="6"/>
+<path d="M70 165 L280 103" stroke="#6887a0" stroke-width="2.2"/>
+<path d="M70 227 L280 289" stroke="white" stroke-width="6"/>
+<path d="M70 227 L280 289" stroke="#6887a0" stroke-width="2.2"/>
+<path d="M70 289 L280 289" stroke="white" stroke-width="6"/>
+<path d="M70 289 L280 289" stroke="#6887a0" stroke-width="2.2"/>
+<path d="M280 103 L688 103" stroke="white" stroke-width="6"/>
+<path d="M280 103 L688 103" stroke="#6887a0" stroke-width="2.2"/>
+<path d="M280 227 L688 103" stroke="white" stroke-width="6"/>
+<path d="M280 227 L688 103" stroke="#6887a0" stroke-width="2.2"/>
+<path d="M280 165 L688 289" stroke="white" stroke-width="6"/>
+<path d="M280 165 L688 289" stroke="#6887a0" stroke-width="2.2"/>
+<path d="M280 289 L688 289" stroke="white" stroke-width="6"/>
+<path d="M280 289 L688 289" stroke="#6887a0" stroke-width="2.2"/>
+<rect x="64" y="97" width="12" height="12" fill="#132e46"/><text x="44" y="109" text-anchor="middle" fill="#132e46" font-size="21" font-weight="bold">x</text>
+<rect x="64" y="159" width="12" height="12" fill="#132e46"/><text x="44" y="171" text-anchor="middle" fill="#132e46" font-size="21" font-weight="bold">y</text>
+<rect x="64" y="221" width="12" height="12" fill="#132e46"/><text x="44" y="233" text-anchor="middle" fill="#132e46" font-size="21" font-weight="bold">w</text>
+<rect x="64" y="283" width="12" height="12" fill="#132e46"/><text x="44" y="295" text-anchor="middle" fill="#132e46" font-size="21" font-weight="bold">z</text>
+<circle cx="280" cy="165" r="8" fill="#132e46" stroke="white" stroke-width="2"/>
+<text x="280" y="148" text-anchor="middle" fill="#132e46" font-size="21" font-weight="bold">P</text>
+<circle cx="280" cy="227" r="8" fill="#132e46" stroke="white" stroke-width="2"/>
+<text x="280" y="210" text-anchor="middle" fill="#132e46" font-size="21" font-weight="bold">S</text>
+<circle cx="280" cy="103" r="10" fill="#b3430a" stroke="white" stroke-width="2"/>
+<text x="280" y="86" text-anchor="middle" fill="#b3430a" font-size="21" font-weight="bold">Q</text>
+<circle cx="280" cy="289" r="10" fill="#b3430a" stroke="white" stroke-width="2"/>
+<text x="280" y="272" text-anchor="middle" fill="#b3430a" font-size="21" font-weight="bold">U</text>
+<circle cx="688" cy="103" r="8" fill="#132e46" stroke="white" stroke-width="2"/>
+<text x="712" y="110" text-anchor="start" fill="#132e46" font-size="21" font-weight="bold">B = Q + S</text>
+<circle cx="688" cy="289" r="8" fill="#132e46" stroke="white" stroke-width="2"/>
+<text x="712" y="296" text-anchor="start" fill="#132e46" font-size="21" font-weight="bold">A = P + U</text>
+</g>
+<g transform="translate(0 324)"><rect x="12" y="10" width="856" height="48" rx="7" fill="#edf5fa"/>
+<text x="34" y="42" text-anchor="start" fill="#132e46" font-size="24" font-weight="bold">Reflect</text>
+<text x="420" y="41" text-anchor="middle" fill="#006bac" font-size="20" font-weight="bold">Share D</text>
+<text x="848" y="42" text-anchor="end" fill="#132e46" font-size="22" font-weight="bold">5 FMAs</text>
+<path d="M70 103 L280 165" stroke="white" stroke-width="6"/>
+<path d="M70 103 L280 165" stroke="#6887a0" stroke-width="2.2"/>
+<path d="M70 165 L280 165" stroke="white" stroke-width="6"/>
+<path d="M70 165 L280 165" stroke="#6887a0" stroke-width="2.2"/>
+<path d="M70 227 L280 227" stroke="white" stroke-width="6"/>
+<path d="M70 227 L280 227" stroke="#6887a0" stroke-width="2.2"/>
+<path d="M70 289 L280 227" stroke="white" stroke-width="6"/>
+<path d="M70 289 L280 227" stroke="#6887a0" stroke-width="2.2"/>
+<path d="M280 165 L478 196" stroke="white" stroke-width="6"/>
+<path d="M280 165 L478 196" stroke="#006bac" stroke-width="3.6"/>
+<path d="M280 227 L478 196" stroke="white" stroke-width="6"/>
+<path d="M280 227 L478 196" stroke="#006bac" stroke-width="3.6"/>
+<path d="M70 103 L688 103" stroke="white" stroke-width="6"/>
+<path d="M70 103 L688 103" stroke="#6887a0" stroke-width="2.2"/>
+<path d="M478 196 L688 103" stroke="white" stroke-width="6"/>
+<path d="M478 196 L688 103" stroke="#006bac" stroke-width="3.6"/>
+<path d="M70 289 L688 289" stroke="white" stroke-width="6"/>
+<path d="M70 289 L688 289" stroke="#6887a0" stroke-width="2.2"/>
+<path d="M478 196 L688 289" stroke="white" stroke-width="6"/>
+<path d="M478 196 L688 289" stroke="#006bac" stroke-width="3.6"/>
+<rect x="64" y="97" width="12" height="12" fill="#132e46"/><text x="44" y="109" text-anchor="middle" fill="#132e46" font-size="21" font-weight="bold">x</text>
+<rect x="64" y="159" width="12" height="12" fill="#132e46"/><text x="44" y="171" text-anchor="middle" fill="#132e46" font-size="21" font-weight="bold">y</text>
+<rect x="64" y="221" width="12" height="12" fill="#132e46"/><text x="44" y="233" text-anchor="middle" fill="#132e46" font-size="21" font-weight="bold">w</text>
+<rect x="64" y="283" width="12" height="12" fill="#132e46"/><text x="44" y="295" text-anchor="middle" fill="#132e46" font-size="21" font-weight="bold">z</text>
+<circle cx="280" cy="165" r="8" fill="#132e46" stroke="white" stroke-width="2"/>
+<text x="280" y="148" text-anchor="middle" fill="#132e46" font-size="21" font-weight="bold">P</text>
+<circle cx="280" cy="227" r="8" fill="#132e46" stroke="white" stroke-width="2"/>
+<text x="280" y="210" text-anchor="middle" fill="#132e46" font-size="21" font-weight="bold">S</text>
+<circle cx="478" cy="196" r="10" fill="#006bac" stroke="white" stroke-width="2"/>
+<text x="478" y="157" text-anchor="middle" fill="#006bac" font-size="21" font-weight="bold">D = P + tS</text>
+<circle cx="688" cy="103" r="8" fill="#132e46" stroke="white" stroke-width="2"/>
+<text x="712" y="110" text-anchor="start" fill="#132e46" font-size="21" font-weight="bold">tB = D − cx</text>
+<circle cx="688" cy="289" r="8" fill="#132e46" stroke="white" stroke-width="2"/>
+<text x="712" y="296" text-anchor="start" fill="#132e46" font-size="21" font-weight="bold">A = D − cz</text>
+</g>
+</svg>

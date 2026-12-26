@@ -16,9 +16,21 @@ python3 lean/fma/check.py
 python3 -B bridge/proof_steps.py --bases
 ```
 
-Skip the first command if Lean 4.35.0 is on your PATH. The [driver](check.py) compiles the six modules in a fresh directory, with only the Lean standard library. It treats warnings as errors and checks the reported theorem dependencies against `propext`, `Classical.choice` and `Quot.sound`. No source downloads are needed for these modules. The last command independently checks the small circuits and local algebra in Python.
+Skip the first command if Lean 4.35.0 is on your PATH. The [driver](check.py) compiles the seven modules in a fresh directory, with only the Lean standard library. It treats warnings as errors and checks the reported theorem dependencies against `propext`, `Classical.choice` and `Quot.sound`. No source downloads are needed for these modules. The last command independently checks the small circuits and local algebra in Python.
 
-## From Fourier sums to gates
+## Reflect
+
+[Reflect.lean](Reflect.lean) counts the [Reflect schedule](../../reflect/README.md#one-recurrence). `valid` rules out underflow in the inventory, `collapse` eliminates the two auxiliary costs and `compact` proves equivalence to a single recurrence. For the complex schedule, `sevenThirds` proves
+
+```math
+72T_m=(168m-145)2^m+504-8(-1)^m,\qquad m\ge3.
+```
+
+`linearTerm` bounds the residual after the two main terms by giving its two exact values. `realExact` proves the corresponding real-input formula from 16 points on. The Bridge inequality above is specific to Bridge. Comparing the two schedules at the same size, `bridgeSaving` gives the exact difference and `strictlyFewer` proves it is positive for every power of two from 16 onward.
+
+`fiveGates` and `localOutputs` verify both direct and reciprocal forms of the local program, with either sign and a supplied inverse. They do not prove that the required operands are available everywhere. Run `python3 -B lean/fma/check.py --reflect-audit` for the additional finite inventory checks. No all-length orientation theorem or extraction from the Python implementation is assumed.
+
+## Bridge: from Fourier sums to gates
 
 1. [Split.lean](Split.lean) defines a Fourier bin as a finite sum. The theorem `fourBins` splits the input into the even, $4j+1$ and cyclic $4j-1$ subsequences, then derives the four natural-order outputs. The file also checks the two- and four-point bases and index coverage.
 2. [Recursive.lean](Recursive.lean) proves `recursiveCorrect` by induction over all powers of two starting at two. Its `RootTable` states the required relations between successive roots, quarter turns and twiddle coordinates. The computation here specifies bin values. The work estimate uses a shared schedule.
@@ -27,7 +39,7 @@ Skip the first command if Lean 4.35.0 is on your PATH. The [driver](check.py) co
 5. [Merge.lean](Merge.lean) connects that program to the original Fourier sums. Given the child values, their sums and the retained side, `mergeBins` proves that the four final butterflies return the four requested bins. `mergeZero` handles the zero angle without a reciprocal.
 6. [Count.lean](Count.lean) tracks interior gates and the number of scalar output pairs separately. A full output costs two gates per pair, a retained side costs one. The theorems `simpleSevenThirds` and `refinedSevenThirds` establish the bound above for every depth of each schedule.
 
-## Exact counts
+## Bridge exact counts
 
 At $N=4r$, two odd children omit $2r$ gates in total. The shared sums cost $3r$, rotations cost $2+5(r-1)$, and the final outputs cost $8r$. The increment over three full child transforms is $14r-3$. The refined schedule saves two further gates at the equal angle.
 
@@ -46,7 +58,7 @@ The exact theorems use integers. With $L_m$ for the simple schedule and $T_m$ fo
 144T_m=(336m-233)2^m+360+152(-1)^m \qquad (m\ge4).
 ```
 
-## Scope
+## Bridge proof scope
 
 The algebra works over a commutative ring under explicit root and coefficient hypotheses. The proofs do not construct the complex exponentials in Mathlib. The semantics, local rewrites and schedule counts are separate arguments. In particular, `recursiveSevenThirds` pairs the semantic theorem with the count theorem. The remaining connection from local rewrites to a globally shared, pruned circuit is explained in the [construction](../../bridge/PROOF.md). Lean does not extract a gate count from the Python generator or verify the C++ kernels. The refined count takes the 16- and 32-point costs and the two-gate saving as schedule inputs.
 

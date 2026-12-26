@@ -1,12 +1,10 @@
 # A complex FFT with leading coefficient 7/3 under unit-cost fused multiply-add
 
-[Short paper (7 pages)](fft.pdf) · [Extended version (21 pages)](fft-full.pdf) · [Extended source](fft-full.tex) · [LaTeX source](fft.tex) · [Elementary proof](construction.tex) · [Finite refinement](refinement.tex) · [Walsh comparison and FLOPs](accounting.tex) · [Lean checks](../lean/fma/README.md) · [Measurement protocol](../bridge/native/any/REPRODUCE.md)
+[Paper (7 pages)](fft.pdf) · [LaTeX source](fft.tex) · [Elementary proof](construction.tex) · [Finite refinement](../bridge/PROOF.md) · [Base cases](../bridge/BASE-PROOF.md) · [Lean checks](../lean/fma/README.md) · [Measurement protocol](../bridge/native/any/REPRODUCE.md)
 
-Section 2 of both versions proves the 7/3 bound. Follow the 16-point example from the retained wires in Figure 1 through the five-gate rotation in Figure 2 to the four output bins. The short paper summarizes counts, verification and timings in Section 3.
+Section 2 proves the 7/3 bound. Follow the 16-point example from the retained wires in Figure 1 through the five-gate rotation in Figure 2 to the four output bins. Section 3 summarizes counts, verification and timings.
 
-For the separate 22,240-gate refinement, see Section 3 of the extended version. Sections 4 and 5 cover verification, numerical error and timing. The appendices give the FLOP derivation, search results and detailed benchmarks.
-
-This is an unsigned research draft. No claim of priority, optimality, universal CPU superiority or an unrestricted complexity record is intended. The initial 19-length experiment and the exploratory revision for odd products use separate data. No external submission has been made.
+This is a research draft by gen740 and Astra. No claim of priority, optimality, universal CPU superiority or an unrestricted complexity record is intended. The initial 19-length experiment and the exploratory revision for odd products use separate data. No external submission has been made.
 
 ## Build
 
@@ -16,8 +14,6 @@ Use Python 3.13+ and a recent TeX Live with pdfLaTeX, newtx, microtype, TikZ and
 python3 -B tables.py
 pdflatex -halt-on-error fft.tex
 pdflatex -halt-on-error fft.tex
-pdflatex -halt-on-error fft-full.tex
-pdflatex -halt-on-error fft-full.tex
 ```
 
 The generated `figures-data.tex` is included so the paper can also be compiled on its own. `tables.py` reads the paired raw trials in `../bridge/native/any`. It recomputes the fastest FFTW mode per case, ratios, duplicate-plan variability, planning costs, load summaries and tables. See [reproduction commands](../bridge/native/any/REPRODUCE.md).
@@ -31,7 +27,7 @@ The generated `figures-data.tex` is included so the paper can also be compiled o
 
 `avx_modes` records the first AVX2 follow-up. The separate `tuned` experiment compares fixed i9-9880H kernels at 1,024 and 65,536 points with the earlier plans in the same process. All four-mode runs compare execution after setup. A new measurement can produce different timings and winning FFTW modes.
 
-The appendix on register lifetimes evaluates a [fixed register schedule](../bridge/native/any/x86_64/exact/scheduled/README.md) and two comparisons with the previous AVX2 schedule. The [strict build](../bridge/native/any/x86_64/exact/scheduled/strict/pooled.csv) links the assembly checked for the 22,240 arithmetic lanes. [Ordinary optimization](../bridge/native/any/x86_64/exact/scheduled/auto/pooled.csv) allows Clang to repack operations. Each comparison pools 135 rounds per layout from five processes. Run the checks below to recompute the tables from raw observations.
+The register lifetime study evaluates a [fixed register schedule](../bridge/native/any/x86_64/exact/scheduled/README.md) and two comparisons with the previous AVX2 schedule. The [strict build](../bridge/native/any/x86_64/exact/scheduled/strict/pooled.csv) links the assembly checked for the 22,240 arithmetic lanes. [Ordinary optimization](../bridge/native/any/x86_64/exact/scheduled/auto/pooled.csv) allows Clang to repack operations. Each comparison pools 135 rounds per layout from five processes. Run the checks below to recompute the tables from raw observations.
 
 The [single-transform AVX2 experiment](../bridge/native/any/x86_64/exact/results/summary.csv) keeps the 22,240-gate circuit fixed. One worker on logical CPU 6 of the i9-9880H timed the original and AVX2 implementations, the separate 32 × 32 Flat kernel and all four FFTW modes in each layout. Each ratio is a median over three seeds and nine matched rounds per seed. The [raw measurements](../bridge/native/any/x86_64/exact/results/rows.csv) are separate from the earlier suites.
 
