@@ -50,7 +50,17 @@ Wins all 51 paired rounds vs FFTW (paired median speedup **1.35×**). This nativ
 
 [Native implementation and reproduction](bridge/native/README.md) · [1,024-point data](bridge/native/final/summary.csv) · [65,536-point data](bridge/native/large/next/results.csv)
 
-## 3. Try it
+## 3. Implementation
+
+- [`fft.hpp`](bridge/native/fft.hpp): public C++ API.
+- [`engine.hpp`](bridge/native/engine.hpp) and [`stages.hpp`](bridge/native/stages.hpp): fast 1,024-point implementation and SIMD stages.
+- [`large/next/plan.hpp`](bridge/native/large/next/plan.hpp): fast 65,536-point implementation.
+- [`tiled/kernels.hpp`](bridge/native/tiled/kernels.hpp): generated short FFT kernels.
+- [`exact.hpp`](bridge/native/exact.hpp): native 1,024-point implementation preserving all 22,240 operations.
+- [`batch/pair.hpp`](bridge/native/batch/pair.hpp): exact-count SIMD implementation for two transforms.
+- [`bridge.py`](bridge/bridge.py) and [`run.py`](bridge/run.py): general arithmetic circuit construction and generator.
+
+## 4. Try it
 
 ARM64 C++20. The headers are self-contained; no optimizer library is required. Each plan is reused across transforms. Input and output arrays must be distinct.
 
@@ -68,7 +78,7 @@ cd bridge/native
 sh try.sh
 ```
 
-## 4. Reproduce the arithmetic result
+## 5. Reproduce the arithmetic result
 
 ```sh
 cd bridge
