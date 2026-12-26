@@ -1,4 +1,6 @@
-# Prior-art and novelty audit (2026-12-26)
+# Prior-art audit
+
+**Update, 26 December 2026:** the complex construction now has leading coefficient 7/3, rather than 5/2. See [the new construction's focused literature comparison](bridge/rotation/prior.md). The audit below remains useful for the earlier 5/2 construction and its independently derived comparator; it is not a claim that 7/3 is a globally optimal or historically first bound.
 
 ## Scope and conclusion
 

@@ -1,5 +1,43 @@
 # An FFT with fewer fused arithmetic operations
 
+**New result (26 December 2026):** a concrete complex FFT for power-of-two lengths with a leading cost of **(7/3) N log₂ N** scalar fused arithmetic operations. This improves the earlier 5/2 coefficient of this project, and the 8/3 coefficient in the comparable Linzer–Feig construction.
+
+For N = 2^m, m ≥ 4, the full positive-exponent, unnormalized complex DFT in natural order is generated with
+
+$$
+T_m=\left(\frac73m-\frac{233}{144}\right)N+\frac52+\frac{19}{18}(-1)^m.
+$$
+
+An addition, subtraction, multiplication or scalar FMA counts as one operation; signs on wires are absorbed into signed operations, and input-independent constants are precomputed. This is an exact algebraic straight-line program, not a machine-instruction count or a conventional FLOP record.
+
+| N | Linzer–Feig | Previous 5/2 construction | New 7/3 construction | Conventional FLOPs (new) |
+|---:|---:|---:|---:|---:|
+| 32 | 372 | 328 | **323** | 541 |
+| 128 | 2,164 | 1,932 | **1,885** | 3,303 |
+| 512 | 11,380 | 10,280 | **9,925** | 17,807 |
+| 1,024 | 25,488 | 23,120 | **22,240** | 40,218 |
+| 4,096 | 123,792 | 112,972 | **108,064** | 197,722 |
+| 65,536 | 2,679,696 | 2,463,044 | **2,340,640** | 4,343,130 |
+
+The new leading coefficient is 6.67% smaller than 5/2 and 12.5% smaller than 8/3. The construction overlaps the final butterflies of the child transforms, Walsh sums/differences, and paired general-angle rotations, absorbing temporary scaling into subsequent operands. For m ≥ 6, the merge costs 7N/2 − 5, giving
+
+$$T_m=T_{m-1}+2T_{m-2}+7N/2-5,\qquad T_4=127,\quad T_5=323.$$
+
+- [Mathematical derivation and reproduction](bridge/README.md)
+- [Detailed all-length proof notes (Japanese)](bridge/PROOF.md)
+- [Prior art and novelty limitations](bridge/rotation/prior.md)
+- [Exact counts, all powers of two through 65,536](bridge/results/counts.csv)
+- [1,024-point circuit](bridge/results/1024.slp.gz) and [proof witness](bridge/results/1024.proof.gz)
+- [65,536-point circuit](bridge/results/65536.slp.gz) and [proof witness](bridge/results/65536.proof.gz)
+
+The arithmetic program has been symbolically checked at all power-of-two lengths 2–65,536. A separate verifier using the defining Fourier matrix independently establishes equality for all 4,194,304 real input/output coefficients at N=1,024. The asserted all-length recurrence additionally relies on the structural argument in the proof notes; external review is welcome.
+
+**Limitations:** the rate is for the FMA unit-cost model, not unrestricted asymptotic DFT complexity or a proof of optimality. The direct native lowering of the new circuit is slower than FFTW (and slightly slower than the older circuit). Small-angle cancellation increases numerical error; a guarded version trades a lower-order number of arithmetic operations for better observed accuracy. The earlier tiled native FFT below is a separate construction and not a benchmark of the global 22,240-operation circuit. The real-input construction below is unchanged.
+
+---
+
+## Earlier 5/2 complex and 5/4 real-input constructions
+
 A candidate improvement to the constructive arithmetic upper bound for the discrete Fourier transform (DFT), when a scalar fused multiply-add (FMA), multiplication, addition or subtraction costs one operation. This metric is sometimes called a *flap*, as distinct from a FLOP.
 
 For a power-of-two length N, the leading arithmetic cost of the construction is

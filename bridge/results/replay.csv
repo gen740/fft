@@ -1,0 +1,5 @@
+n,method,median_ns,rounds
+1024,tree,17933.34,21
+1024,bridge,19630.42,21
+65536,tree,1975833.5,21
+65536,bridge,2256500.0,21
