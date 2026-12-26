@@ -15,7 +15,9 @@ Each scalar add, subtract, multiply or FMA costs one; constants are precomputed.
 
 [Derivation](bridge/README.md) · [Proof](bridge/PROOF.md) · [All counts](bridge/results/counts.csv) · [Prior art](bridge/PRIOR-ART.md)
 
-![Crossed real and imaginary rotation inputs enable overlapping fusions](assets/crossed-rotations.png)
+![Two lower intermediates are eliminated and one shared intermediate replaces them, reducing eight operations to seven](assets/shared-intermediate.png)
+
+The local identity is known; the crossed-rotation arrangement makes it compatible across recursive boundaries. [Alignment of the general-angle rotations](assets/crossed-rotations.png).
 
 ## Performance
 
