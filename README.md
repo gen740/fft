@@ -36,6 +36,10 @@ $$L_m=(8m/3-16/9)N+2-\frac{2}{9}(-1)^m,\qquad L_m^{\mathrm{real}}=L_m/2-N+2.$$
 
 The key construction combines adjacent butterfly pairs, reducing eight scalar operations to seven, and reuses partial outputs of small Walsh transforms. Special-angle rotations can also be merged. The [derivation](MATHEMATICS.md) explains the identities, recursive structure, compatibility and count. [Detailed proof notes](PROOF-DETAILS.md) contain the all-length case analysis (Japanese).
 
+## Native 1024-point optimized implementation
+
+A separate tiled NEON implementation using the mathematically verified short FFT codelets now attains **1.235 µs versus FFTW PATIENT's 1.422 µs** on the Apple M3 Max (paired 1.152×, 63/63 wins on fresh seeds). An all-new-codelet version is also faster than FFTW (1.327 µs, paired 1.066×). The fastest native composition does not preserve the global 23,120-operation count. See the [native implementation, controls and reproduction instructions](native/README.md).
+
 ## 1024-point benchmark
 
 ### Exact circuit count and error
@@ -49,7 +53,7 @@ The key construction combines adjacent butterfly pairs, reducing eight scalar op
 
 Counting FMA as two FLOPs instead, these particular circuits perform 42,178 and 20,016 FLOPs respectively. The optimization claim is specifically about the one-operation FMA model.
 
-### Native CPU runtime (complex double precision, 1024 points)
+### Original direct-lowering CPU runtime (complex double precision, 1024 points)
 
 Fresh measurement on Apple Silicon (M3 Max), macOS 27.3, Apple clang 21.0.0, FFTW 3.3.11 PATIENT. Out-of-place, split real/imaginary layout, positive-exponent full transform; all methods exclude setup/planning. One thread, 3 seeds × 17 randomized-order rounds, median per transform. The generated kernel uses explicit scalar FMA or two-lane NEON FMA, and the same exact operation stream as the proof.
 
