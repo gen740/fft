@@ -8,7 +8,7 @@ CXX=[os.getenv('CXX','clang++'),'-O3','-mcpu=native','-ffp-contract=off']
 def build(tmp,model,raw=True):
     inc=locate('FFTW_INCLUDE','*-fftw-double-3.3.11-dev/include/fftw3.h')
     lib=locate('FFTW_LIBRARY','*-fftw-double-3.3.11/lib/libfftw3.dylib')
-    old=Path(os.environ.get('FFT_REPO',HERE.parents[1]))/'native'
+    old=HERE/'baseline'
     flags=['-std=c++20','-I'+str(model),'-I'+str(HERE),'-I'+inc,'-I'+str(old),'-Wno-deprecated-declarations']
     files=[HERE/'bench.cpp']
     if raw:

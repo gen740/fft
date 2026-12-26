@@ -13,7 +13,9 @@ A complex FFT for power-of-two lengths with **7/3 N log₂ N + O(N)** scalar ari
 
 Each scalar add, subtract, multiply or FMA costs one; constants are precomputed. The full unnormalized DFT is returned in natural order. The construction fuses child FFT butterflies, Walsh sums/differences and general-angle rotations.
 
-[Derivation](bridge/README.md) · [Proof](bridge/PROOF.md) · [All counts](bridge/results/counts.csv) · [Prior art](bridge/rotation/prior.md)
+[Derivation](bridge/README.md) · [Proof](bridge/PROOF.md) · [All counts](bridge/results/counts.csv) · [Prior art](bridge/PRIOR-ART.md)
+
+![Crossed real and imaginary rotation inputs enable overlapping fusions](assets/crossed-rotations.png)
 
 ## Performance
 
@@ -54,7 +56,9 @@ Use `abfft::FFT65536` for larger inputs. Reuse plans; input and output arrays mu
 
 ```sh
 cd bridge
-python3 -B check.py results/1024.proof.gz results/65536.proof.gz
+python3 -B check.py results/1024.proof.gz
+python3 -B run.py --proof 16 > /tmp/fft65536.proof
+python3 -B check.py /tmp/fft65536.proof
 python3 -B direct.py 1024
 cd native && sh try.sh
 ```

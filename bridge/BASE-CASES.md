@@ -2,7 +2,7 @@
 
 We compute the unnormalized, positive-exponent DFT
 $$X_k=\sum_{j=0}^{N-1}x_j e^{2\pi i jk/N},\qquad N=2^m.$$
-The complex transform returns all bins in natural order; the real transform returns bins 0 through N/2. Coefficients independent of the input are precomputed. Each scalar operation of the form ±a ± cb (including addition/subtraction when c=1) counts as one arithmetic operation (a *flap* in [Caprioli 2025](https://arith2025.org/proceedings/215900a045.pdf)). This is not the ordinary FLOP count, nor the number of machine instructions including loads, stores, spills and explicit sign changes. Sign choices are folded into arithmetic operations in this model.
+The complex transform returns all bins in natural order. Coefficients independent of the input are precomputed. Each scalar operation of the form ±a ± cb (including addition/subtraction when c=1) counts as one arithmetic operation (a *flap* in [Caprioli 2025](https://arith2025.org/proceedings/215900a045.pdf)). This is not the ordinary FLOP count, nor the number of machine instructions including loads, stores, spills and explicit sign changes. Sign choices are folded into arithmetic operations in this model.
 
 ## 1. Split-radix with a Walsh transform
 
@@ -44,7 +44,7 @@ If at least one side is unconstrained, it can always be satisfied. The fixed ori
 |1|1|1|0|1|
 |0|0|1|0|1|
 
-All other entries are zero. A role bit is 1 for the second lower cell in the next pair, 0 otherwise, including an unattached cell. The final row is used for the special-angle version only. The construction's parity conditions are derived in the original all-length case analysis in [PROOF-DETAILS.md](PROOF-DETAILS.md). The verifier checks the generated proof without assuming this rule.
+All other entries are zero. A role bit is 1 for the second lower cell in the next pair, 0 otherwise, including an unattached cell. The final row is used for the special-angle version only. The construction's parity conditions are derived in the original all-length case analysis in [BASE-PROOF.md](BASE-PROOF.md). The verifier checks the generated proof without assuming this rule.
 
 ## 3. Special-angle rotations
 
@@ -76,9 +76,7 @@ Finally, an eight-point Walsh subproblem whose next stage uses only two output p
 $$l=z_4-z_2,\ b=z_3+z_5,\ c=z_0+z_6,\ d=z_7-z_1,\ e=b+c,\ h=l+d.$$
 For the Sylvester Walsh output y, y_7=2e−y_0 and y_3=y_4+2h. Omitting y_7,y_3 while retaining e,h makes the required outputs and available intermediates in seventeen rather than eighteen operations. A binary linear change of indices sends the requested pairs to (0,7),(4,3), as detailed in the proof notes. There are max(0,m−4) relevant paths, and two real lanes. Hence for m≥3 the final complex bound is
 $$\boxed{C_m=\frac{10m-9}{4}N+6-\frac{N/2+(-1)^m-3}{3}-2\max(0,m-4)}.$$
-For m=1,2 the counts are 4,16. The real-input construction removes redundant conjugate bins, uses one real Walsh lane, and applies the analogous boundary merges and partial-output cases. Its cost for m≥3 is
-$$\boxed{T_m=\frac{15m-23}{12}N+\frac{27+(-1)^m}{6}-\max(0,3m-14)}.$$
-For m=1,2 the counts are 2,6. Thus the leading coefficients are 5/2 and 5/4 respectively. These are constructive **upper bounds**, not lower bounds or optimality claims.
+For m=1,2 the counts are 4,16. The leading coefficient is 5/2 for this reference construction.
 
 ## Verification scope
 

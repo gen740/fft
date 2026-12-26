@@ -2,8 +2,8 @@ from pathlib import Path
 import csv,os,sys,subprocess,tempfile,statistics,itertools
 from collections import defaultdict
 HERE=Path(__file__).resolve().parent
-sys.path.insert(0,str(HERE.parent))
-from run_large import locate
+sys.path.insert(0,str(HERE.parents[2]))
+from diamond_cpu import locate
 def trial(plans,name,final=False,rounds=7,ms=3,seeds=(183791,)):
     with tempfile.TemporaryDirectory() as td:
         w=Path(td)

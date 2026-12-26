@@ -1,7 +1,7 @@
 """Exact finite reconstruction for the large second matrix audit."""
 from pathlib import Path
 import gzip,math,subprocess,tempfile,sys
-from recursive.cyclotomic import Ring
+from cyclotomic import Ring
 HERE=Path(__file__).resolve().parent
 P=(998244353,1004535809)
 def verify(f,exe):

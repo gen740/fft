@@ -11,7 +11,7 @@ For $n=4r$, split into sub-DFTs $A=F_{2r}(x_{2l})$, $D=F_r(x_{4l+1})$, and $G=F_
 $$X_k,X_{k+2r}=A_k\pm(\alpha B+\beta Z),$$
 $$X_{k+r},X_{k+3r}=A_{k+r}\pm(-\beta B+\alpha Z).$$
 
-This late-Walsh conjugate-pair decomposition is known (Alman–Rao, Algorithm 2). The proposed construction crosses the real and imaginary lanes of the two general-angle rotations, so both have the same input ordering and reduced coefficient $t=\min(\alpha,\beta)/\max(\alpha,\beta)$. Adjacent butterfly pairs can then share a temporary value, saving one scalar operation for each compatible four-cell diamond. The original two-stage identity is explained in [the earlier derivation](../MATHEMATICS.md). In the new arrangement, both sides of the intermediate Walsh stage participate. If a primary rotation output is $p=\eta x+ty$ and its secondary is $s=y-\eta tx$, the latter can be represented via either
+This late-Walsh conjugate-pair decomposition is known (Alman–Rao, Algorithm 2). The proposed construction crosses the real and imaginary lanes of the two general-angle rotations, so both have the same input ordering and reduced coefficient $t=\min(\alpha,\beta)/\max(\alpha,\beta)$. Adjacent butterfly pairs can then share a temporary value, saving one scalar operation for each compatible four-cell diamond. The original two-stage identity is explained in [the earlier derivation](BASE-CASES.md). In the new arrangement, both sides of the intermediate Walsh stage participate. If a primary rotation output is $p=\eta x+ty$ and its secondary is $s=y-\eta tx$, the latter can be represented via either
 
 $$ts=p-\eta(1+t^2)x,\qquad s/t=-p+(t+1/t)y.$$
 
@@ -30,10 +30,12 @@ Python 3.13+; no optimizer library or external Python dependency is required. Ke
 ```sh
 python3 -B run.py --slp 10 > /tmp/fft1024.slp
 shasum -a 256 /tmp/fft1024.slp
-python3 -B check.py results/32.proof.gz results/1024.proof.gz results/65536.proof.gz
+python3 -B check.py results/32.proof.gz results/1024.proof.gz
 work=$(mktemp -d)
 python3 -B run.py --out "$work" > "$work/counts.csv"
 cmp "$work/counts.csv" results/counts.csv
+# Length 65,536 proof and circuit are regenerated in $work, not stored twice.
+python3 -B check.py "$work/65536.proof.gz"
 python3 -B matrix.py 1 2 3 4 5 6 7 8
 # Independent exact modular Fourier-matrix check; requires clang++.
 python3 -B direct.py 32 1024
@@ -47,4 +49,4 @@ For the exact-count 65,536-point circuit, the maximum observed relative L2 error
 
 ## Prior art
 
-[Prior literature](rotation/prior.md) distinguishes the known conjugate-pair decomposition, Walsh identities and diagonal scaling from the proposed recursively compatible general-angle fusion. Priority and optimality are not established.
+[Prior literature](PRIOR-ART.md) distinguishes the known conjugate-pair decomposition, Walsh identities and diagonal scaling from the proposed recursively compatible general-angle fusion. Priority and optimality are not established.

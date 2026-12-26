@@ -1,7 +1,7 @@
 """Second verifier, independent even of the recursive specification."""
 from pathlib import Path
 import gzip, sys, io
-from recursive.cyclotomic import check
+from cyclotomic import check
 from run import circuit
 if not __debug__:raise SystemExit('assertions needed')
 print('n,flaps,fma,flops,constants,coefficients')
