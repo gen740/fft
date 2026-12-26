@@ -6,7 +6,7 @@ The idea is to share work across three consecutive stages of a conjugate-pair FF
 
 [Paper (PDF)](paper/fft.pdf) · [LaTeX and evidence](paper/README.md) · [Arbitrary-length benchmark](bridge/native/any/README.md)
 
-[Short proof](bridge/SHORT-PROOF.md) · [Full construction](bridge/README.md) · [Prior work](bridge/PRIOR-ART.md) · [Native kernels](bridge/native/README.md) · [AVX2 register schedule](bridge/native/any/x86_64/exact/scheduled/README.md)
+[Short proof](bridge/SHORT-PROOF.md) · [Lean proofs for 7/3](lean/fma/README.md) · [Full construction](bridge/README.md) · [Prior work](bridge/PRIOR-ART.md) · [Native kernels](bridge/native/README.md) · [AVX2 register schedule](bridge/native/any/x86_64/exact/scheduled/README.md)
 
 ## Try it
 
@@ -77,6 +77,14 @@ Each unit of the leading coefficient contributes $3n/2$ to the merge, hence $(7/
 
 This is a constructive upper bound in a particular cost model. Optimality and historical priority are open. The conventional FLOP count has leading coefficient **9/2**. Small-angle cancellation affects numerical accuracy in the full circuit. See [stability and independent verification](bridge/README.md#numerical-stability) and [other exact arithmetic models](bridge/PRIOR-ART.md).
 
+### Lean verification
+
+[Run the Lean proofs](lean/fma/README.md) with Lean 4.35.0 and Python 3. They check the Fourier split, the shared butterfly and five-FMA rotation identities, and both operation counts with explicit linear remainders. The count proof uses an abstract schedule. The generated circuits and small base cases have [separate exact checks](bridge/SHORT-PROOF.md).
+
+```sh
+python3 lean/fma/check.py
+```
+
 ## How fast is the 22,240-operation circuit?
 
 The [new register schedule](bridge/native/any/x86_64/exact/scheduled/README.md) retains **22,240 operations even when counting all arithmetic lanes in the linked assembly**. On the i9-9880H it ran in **2.543 µs split and 2.635 µs interleaved**, with paired speedups of 1.081× and 1.054× over the earlier AVX2 schedule compiled with the same flags. The fastest of four FFTW modes took 1.343 and 1.325 µs. [Five-run comparison](bridge/native/any/x86_64/exact/scheduled/strict/pooled.csv)
@@ -137,3 +145,7 @@ python3 -B bridge/native/layouts.py       # check both layouts without FFTW
 ```
 
 [Independent matrix check](bridge/README.md#reproduce-the-exact-counts-and-proofs) · [Proof for the generated wiring](bridge/PROOF.md) · [Mixed lengths, including 1,000 and 1,536](bridge/appendix/README.md)
+
+## Separate Lean proof for arbitrary lengths
+
+The [Lean 4 proof](lean/README.md) verifies exact DFT outputs for every positive length and an upper bound on work in the Big O Speedrun abstract machine. Run `sh lean/check.sh` to check the 5-, 8- and 16-level Walsh programs. The [7/3 FMA circuit](bridge/SHORT-PROOF.md) has a separate proof and cost model.
