@@ -1,60 +1,26 @@
-# 1024 点の複素 DFT を 2 本まとめて実行する
+# Two simultaneous exact-count transforms
 
-`pair.hpp` は ARM64 NEON 用の C++20 ヘッダ。入力と出力にそれぞれ 4096 個の double を用意する。バッファは互いに重ねない。係数は事前計算済みで、実行時のプラン作成とヒープ確保は不要。正の指数、自然順、正規化なし。
+[pair.hpp](pair.hpp) is ARM64 NEON C++20. It evaluates each of the 22,240 scalar gates exactly once per transform, in two SIMD lanes. Input and output are distinct arrays of 4,096 doubles; the real part at index k is `x[2*k+lane]`, imaginary part `x[2048+2*k+lane]`. No per-call allocation or planning.
 
 ```cpp
 #include "pair.hpp"
-#include <cstdio>
-int main() {
-    alignas(128) double x[4096]{}, y[4096];
-    x[2 * 1 + 0] = 1;             // 1 本目の時刻 1 に実数 1
-    x[2048 + 2 * 0 + 1] = 1;      // 2 本目の時刻 0 に虚数 i
-    abfft::Pair1024::transform(x, y);
-    for (int lane = 0; lane < 2; ++lane)
-        std::printf("%.12g %+.12gi\n", y[2 * 256 + lane], y[2048 + 2 * 256 + lane]);
-}
+abfft::Pair1024::transform(x, y);
 ```
 
-`clang++ -std=c++20 -O3 -mcpu=native -ffp-contract=off example.cpp` でビルドすると、どちらの 256 番目の周波数もほぼ i になる。実部は `2*k+lane`、虚部は `2048+2*k+lane` を使う。別々の配列を渡す場合は呼び出し側の並べ替え時間が追加される。
+| Method | µs/transform |
+|---|---:|
+| Pair1024 | **1.487** |
+| FFTW guru (same layout) | 2.462 |
+| vDSP (two transforms) | 3.442 |
+| FFTW separate contiguous arrays | 1.418 |
 
-## 構成と検証
+51 paired holdout rounds; 1.65× vs FFTW guru with the same input/output layout. FFTW is faster when separate contiguous arrays are already available. These are throughput figures, not single-transform latency. [Raw data](final.csv).
 
-`../partition.py` が 凍結済み規則と `../../results/1024.slp.gz` を読み込む。`generate.py` は全 22,240 ゲートをそれぞれ 1 回だけ割り当て、依存順を確認し、2 本で同じ加減算または FMA を並列に行う。1 本あたり加減算 4,262、単独の乗算 0、FMA 17,978 で通常の数え方では 40,218 FLOP。別途、機械命令としてロード、転送、符号反転、呼び出しなども実行される。
-
-32 点の部分回路の先頭にある 16 点の偶数側を切り出す。64 点以上では k と k+N/8 の合流を一組に保ち、二段先が読む値も最終使用まで保存する。生成元ごとに入力アドレスの基準を変えると、同じ本体を係数だけ差し替えて共有できる。異なる係数二つを 1 レジスタに読み、FMA のレーン指定を使う。選択した C++ 実装は 83 種類の本体を 520 回呼び、明示的な作業領域は 36,544 バイト。コンパイラのスタック使用分は別途必要になる。
-
-`verify.cpp` は凍結回路から読み直した入力、定数、符号付きの辺、出力順をもとに、スカラの std::fma で回路を逐次解釈する。全 2,048 個の実座標の基底を各レーンに逆順で同時に与え、さらに乱数 12 組を照合する。符号付きゼロの違いだけを許し、すべて一致した。理想的な単位振幅の各成分との差の最大値は 3.35e-14。この検査は浮動小数点への変換と実装に対するもの。係数と数学的な DFT の等価性は [上位の証明](../../PROOF.md) と `../../direct.py` が扱う。
-
-## 再現
-
-このフォルダで実行。ベンチマークには macOS の Accelerate と倍精度 FFTW 3 が必要。Nix 以外なら `FFTW_INCLUDE` と `FFTW_LIBRARY` に、それぞれヘッダとライブラリのディレクトリを指定する。
+The generator checks full gate coverage and dependency order. The independent C++ verifier compares all 2,048 real-coordinate bases per lane and 12 randomized pairs against scalar FMA (signed zero ignored). Max basis component error 3.35e-14.
 
 ```sh
 python3 -B generate.py > /tmp/pair.hpp
 cmp pair.hpp /tmp/pair.hpp
 python3 -B run_batch.py --check-only
-python3 -B run_batch.py --screen --save /tmp/screen.csv
 python3 -B run_batch.py --save /tmp/final.csv
 ```
-
-`screen.csv` はシード 61703 で選択に使った 9 周の開発用計測。2 組以上を一度に処理する幅、32 点の切り方、作業領域再利用の有無、入力アドレスの基準、係数の配置を比較した。`pair` は 探索器 で選んだ回路を使う。CPU 向けの配置はここで個別に測定したため、実行時間差をすべて 探索器 の学習効果に帰属することはできない。
-
-`layouts.csv` は同じ選択用シードで、さらに中間結果の格納順を比較した記録。現在の `--screen` はこの追加比較まで含む。`future` の中央値は 1,473 ns、元の順序は 1,484 ns で差は 1% 未満のため、再配置せず元の順序を採用した。以降の最終計測データで再選択はしていない。
-
-## 最終計測
-
-[全計測行](final.csv) は選択に使っていないシード 83537、83561、83563 を各 17 周。処理順は周ごとに無作為化し、同じ入力で繰り返す。macOS 27.3、Apple clang 21.0.0、arm64、FFTW 3.3.11 倍精度、Accelerate で測定。全方式で同じ計測スレッドの `QOS_CLASS_USER_INTERACTIVE` を使い、`VECLIB_MAXIMUM_THREADS=1` を設定した。コア固定はしていない。FFTW の計画は `FFTW_PATIENT | FFTW_PRESERVE_INPUT` で作成。準備時間は CSV の setup_ms に分離した。計時対象は順序・スケーリングを含む変換全体で、1 回の計測バッチが約 5 ms 以上になるようループ数を調整した。各方式を直接 DFT と照合し、提案実装の 2 本合わせた相対 L2 誤差は最大 1.39e−15 だった。
-
-下表は 2 本の所要時間を 2 で割った**1 本あたりのスループット換算値**。単発実行の待ち時間とは異なる。比は各周で相手の時間を提案実装の時間で割った値の中央値。
-
-| 方式 | 中央値 ns | 第 1〜第 3 四分位 ns | 比 | 提案が速い周 |
-|---|---:|---:|---:|---:|
-| Pair1024 | 1,487 | 1,479〜1,496 | 1.00 | — |
-| FFTW guru 2 本 | 2,462 | 2,441〜2,470 | 1.65 | 51/51 |
-| FFTW 2 回、実虚分離への往復変換込み | 2,191 | 2,163〜2,207 | 1.47 | 51/51 |
-| FFTW 2 回、複素配列への往復変換込み | 2,364 | 2,282〜2,401 | 1.58 | 51/51 |
-| vDSP 2 本 | 3,442 | 3,423〜3,451 | 2.31 | 51/51 |
-| FFTW 2 回、実虚分離で事前整列済み | 1,418 | 1,405〜1,423 | 0.95 | 0/51 |
-| FFTW 2 回、複素配列で事前整列済み | 1,441 | 1,434〜1,449 | 0.97 | 1/51 |
-
-同じ入出力配置を要求すると Pair1024 が比較した全方式を上回った。入力がすでに独立した連続配列で出力もその配置のまま使えるなら FFTW の 2 回実行が速い。最後の 2 行はその条件で、整列処理を計時外に置いた。配列配置を選ばず常に高速という結論は得られない。

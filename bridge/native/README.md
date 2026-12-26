@@ -1,58 +1,23 @@
-# Native ARM64 FFT implementations
+# Native FFT: measurement and verification
 
-All implementations compute the complex, positive-exponent, natural-order, unnormalized DFT. Use distinct input/output arrays. They contain no dependency on the general optimizer.
+ARM64 C++20, complex double, positive exponent, natural order, unnormalized, separate input/output arrays. [fft.hpp](fft.hpp) exposes reusable `abfft::FFT1024` and `abfft::FFT65536` plans. The 65,536-point plan contains scratch space and should be allocated once per worker.
 
-## API
+## Measured performance
 
-```cpp
-#include "fft.hpp"
+Apple M3 Max, macOS 27.3, Apple clang 21, FFTW 3.3.11 PATIENT | PRESERVE_INPUT, Accelerate vDSP, one measurement thread. Three holdout seeds with shuffled paired rounds; setup excluded.
 
-abfft::FFT1024 plan;
-plan.transform(re, im, out_re, out_im);
-```
+| N | This FFT (µs) | FFTW (µs) | vDSP (µs) |
+|---:|---:|---:|---:|
+| 1,024 | 1.486 | 1.825 | 2.245 |
+| 65,536 | 286.949 | 384.977 | 780.936 |
 
-Use `abfft::FFT65536` for length 65,536; allocate it once on the heap if stack space is limited. `abfft::Bridge1024` uses the all-Bridge configuration. `exact.hpp` provides a native lowering of all 22,240 arithmetic gates at length 1,024; `batch/pair.hpp` preserves those gates while processing two transforms in parallel. See the batch [layout contract](batch/README.md).
+Paired median speedups: 1.222× and 1.353× vs FFTW, 63/63 and 51/51 wins. The tiled 65,536 plan uses 2,920,448 operations. The exact 22,240-operation kernel runs in 2.329 µs at 1,024. The fixed configurations are the same ones selected by the specialized control.
 
-## Frozen configurations and measured performance
+- 1,024: [raw](final/rows.csv), [summary](final/summary.csv), [configuration hashes](final/frozen.sha256).
+- 65,536: [raw](large/next/holdout.csv), [summary](large/next/results.csv), [counts](large/counts.csv).
+- Two independent transforms in interleaved-lane layout: [batch](batch/README.md).
 
-Apple M3 Max, macOS 27.3, Apple clang 21, double-precision FFTW 3.3.11 PATIENT with input preservation. Single measurement thread, independently selected holdout seeds, shuffled rounds. Setup excluded. Counts distinguish scalar arithmetic operations from SIMD instructions. Results across separate trials are not directly comparable.
-
-### One transform, length 1,024
-
-63 paired rounds over three holdout seeds. Median time in microseconds:
-
-| Method | µs | Paired vs FFTW |
-|---|---:|---:|
-| Selected mixed | 1.486 | 1.222× |
-| Fused all-Bridge | 1.531 | 1.197× |
-| Previous native | 1.590 | 1.149× |
-| Ordinary same layout | 1.633 | 1.136× |
-| FFTW | 1.825 | 1.000× |
-| vDSP | 2.245 | 0.825× |
-| Exact 22,240 gates | 2.329 | 0.813× |
-
-[Raw data](final/rows.csv), [summary](final/summary.csv). The selected mixed plan beat FFTW 63/63 and the earlier native plan 58/63. Both the general and specialized selection procedures chose the same mask; this is not proof of optimizer-specific benefit. The count-preserving implementation was checked on all 2,048 real coordinate bases and 12 randomized vectors against scalar FMA, with signed zero identified.
-
-### One transform, length 65,536
-
-51 paired rounds on three holdout seeds:
-
-| Method | µs |
-|---|---:|
-| Scaled65536 | 286.949 |
-| Ordinary same layout | 300.378 |
-| FFTW | 384.977 |
-| vDSP | 780.936 |
-
-Paired speedups vs FFTW 1.353×, vs vDSP 2.804×. The 2,920,448-operation native plan is a different arithmetic circuit from the global 2,340,640-operation construction. [Raw rows](large/next/holdout.csv), [summary](large/next/results.csv), [scalar counts](large/counts.csv).
-
-### Two transforms, length 1,024
-
-The exact 22,240-operation circuit also has a two-lane NEON batch implementation: 1.487 µs per transform, versus 2.462 µs for FFTW guru with the same interleaved-lane layout (1.65×); FFTW is faster on inputs already separated into contiguous arrays (1.418 µs per transform). This is a layout-dependent throughput result, not a single-transform latency result. See [batch details](batch/README.md).
-
-## Verification and reproduction
-
-Run from this directory, keeping assertions enabled. The numerical accuracy benchmark is separate from the exact symbolic coefficient proof.
+## Verify and reproduce
 
 ```sh
 sh try.sh
@@ -72,4 +37,4 @@ clang++ -std=c++20 -O3 -mcpu=native -ffp-contract=off next/example.cpp -o /tmp/f
 /tmp/fft-large
 ```
 
-The archived 1024-point holdout benchmark can be rerun from this directory with `python3 -B build.py /tmp/fft-bench`. FFTW and Accelerate are required. Set FFTW_INCLUDE and FFTW_LIBRARY explicitly for non-Nix installations. Do not benchmark concurrently with other CPU-intensive jobs. Raw 65,536-point data can be regenerated from `large/next/test.py` (see its command-line entry point).
+Reproduce the actual 1,024 benchmark: `python3 -B build.py /tmp/fft-bench` from this directory. For 65,536 run `python3 -B large/next/test.py` (overwrites archived CSVs). Requires FFTW headers/library, Apple Accelerate; set FFTW_INCLUDE and FFTW_LIBRARY if not using Nix. Reproducing the mathematical circuit itself does not need FFTW.

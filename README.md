@@ -1,68 +1,41 @@
 # FFT with fewer fused arithmetic operations
 
-An exact FFT construction for complex, power-of-two inputs.
-
-**7/3 N log₂ N + O(N)** scalar arithmetic operations, counting an FMA as one. Compared with Linzer–Feig's 8/3 leading coefficient, this is a **12.5% reduction**.
-
-## 1. Operation count
+A complex FFT for power-of-two lengths with **7/3 N log₂ N + O(N)** scalar arithmetic operations: a **12.5% reduction** in the leading coefficient compared with [Linzer–Feig (1993)](https://doi.org/10.1090/S0025-5718-1993-1159169-0).
 
 ![T(N) = (7/3 log₂ N − 233/144) N + 5/2 + 19/18 (−1)^m; N = 2^m, m ≥ 4](assets/operation-count.png)
 
-| N | LF (1993) | This FFT |
+| N | Linzer–Feig | This FFT |
 |---:|---:|---:|
 | 32 | 372 | **323** |
 | 128 | 2,164 | **1,885** |
-| 512 | 11,380 | **9,925** |
 | 1,024 | 25,488 | **22,240** |
-| 4,096 | 123,792 | **108,064** |
 | 65,536 | 2,679,696 | **2,340,640** |
 
-Full complex DFT, natural output order, unnormalized. Each scalar add, subtract, multiply or FMA costs one; signed operands and precomputed input-independent constants are allowed. Not a conventional FLOP count or a machine-instruction count.
+Each scalar add, subtract, multiply or FMA costs one; constants are precomputed. The full unnormalized DFT is returned in natural order. The construction fuses child FFT butterflies, Walsh sums/differences and general-angle rotations.
 
-Verified symbolically at every power of two through 65,536; an independent exact Fourier-matrix verifier checks all 4,194,304 real coefficients at N = 1,024. The structural proof extends to arbitrary powers of two.
+[Derivation](bridge/README.md) · [Proof](bridge/PROOF.md) · [All counts](bridge/results/counts.csv) · [Prior art](bridge/rotation/prior.md)
 
-[Mathematical derivation](bridge/README.md) · [Detailed proof](bridge/PROOF.md) · [Exact counts](bridge/results/counts.csv) · [Prior literature](bridge/rotation/prior.md)
+## Performance
 
-## 2. Native performance
+M3 Max, complex double precision, one thread, split-complex out-of-place, FFTW PATIENT, setup excluded. Median time per transform (µs).
 
-Apple M3 Max, double precision, one thread, FFTW PATIENT. Positive exponent, unnormalized, natural order, split complex. Plan construction excluded. All times are medians; the 1,024- and 65,536-point comparisons are separate paired runs.
+| Method | 1,024 | 65,536 |
+|:---|---:|---:|
+| **This FFT** | **1.486** | **286.95** |
+| FFTW | 1.825 | 384.98 |
+| Apple vDSP | 2.245 | 780.94 |
 
-**1,024 points (µs)**
+Paired speedup vs FFTW: **1.22×** (63/63 wins) and **1.35×** (51/51 wins). These tiled native plans trade extra arithmetic for SIMD and memory locality; the exact 22,240-operation circuit runs in 2.329 µs and is slower than FFTW.
 
-| Method | Time |
-|:---|---:|
-| This FFT (tiled) | **1.486** |
-| FFTW | 1.825 |
-| Apple vDSP | 2.245 |
-| Exact 22,240-op circuit | 2.329 |
+[Raw measurements and reproducibility](bridge/native/README.md)
 
-Tiled variant wins all 63 paired rounds vs FFTW (paired median speedup **1.22×**). The exact global arithmetic circuit is slower. The tiled variant uses more arithmetic to improve memory access and SIMD scheduling.
+## Implementation
 
-**65,536 points (µs)**
-
-| Method | Time |
-|:---|---:|
-| This FFT (tiled) | **286.95** |
-| FFTW | 384.98 |
-| Apple vDSP | 780.94 |
-
-Wins all 51 paired rounds vs FFTW (paired median speedup **1.35×**). This native plan uses 2,920,448 scalar operations, not the global lower-arithmetic-count construction's 2,340,640.
-
-[Native implementation and reproduction](bridge/native/README.md) · [1,024-point data](bridge/native/final/summary.csv) · [65,536-point data](bridge/native/large/next/results.csv)
-
-## 3. Implementation
-
-- [`fft.hpp`](bridge/native/fft.hpp): public C++ API.
-- [`engine.hpp`](bridge/native/engine.hpp) and [`stages.hpp`](bridge/native/stages.hpp): fast 1,024-point implementation and SIMD stages.
-- [`large/next/plan.hpp`](bridge/native/large/next/plan.hpp): fast 65,536-point implementation.
-- [`tiled/kernels.hpp`](bridge/native/tiled/kernels.hpp): generated short FFT kernels.
-- [`exact.hpp`](bridge/native/exact.hpp): native 1,024-point implementation preserving all 22,240 operations.
-- [`batch/pair.hpp`](bridge/native/batch/pair.hpp): exact-count SIMD implementation for two transforms.
-- [`bridge.py`](bridge/bridge.py) and [`run.py`](bridge/run.py): general arithmetic circuit construction and generator.
-
-## 4. Try it
-
-ARM64 C++20. The headers are self-contained; no optimizer library is required. Each plan is reused across transforms. Input and output arrays must be distinct.
+- [fft.hpp](bridge/native/fft.hpp): C++ API.
+- [engine.hpp](bridge/native/engine.hpp), [stages.hpp](bridge/native/stages.hpp): fast 1,024-point FFT.
+- [plan.hpp](bridge/native/large/next/plan.hpp): fast 65,536-point FFT.
+- [exact.hpp](bridge/native/exact.hpp), [pair.hpp](bridge/native/batch/pair.hpp): exact-count scalar-DAG and batched native implementations.
+- [bridge.py](bridge/bridge.py), [run.py](bridge/run.py): arithmetic circuit generator.
 
 ```cpp
 #include "bridge/native/fft.hpp"
@@ -71,26 +44,21 @@ abfft::FFT1024 plan;
 plan.transform(re, im, out_re, out_im);
 ```
 
-For larger inputs, allocate `abfft::FFT65536` once per worker (it contains scratch space). Run the smoke test on macOS:
+Use `abfft::FFT65536` for larger inputs. Reuse plans; input and output arrays must not overlap. ARM64 C++20, no external optimizer dependency.
 
-```sh
-cd bridge/native
-sh try.sh
-```
+## Verification
 
-## 5. Reproduce the arithmetic result
+- **Exact:** symbolic local identities and independently reconstructed DFT decomposition at all powers of two through 65,536.
+- **Independent:** all 4,194,304 real coefficients of the 1,024-point DFT checked in a cyclotomic ring using two prime fields and a rigorous numerator bound.
+- **Native:** all 2,048 real coordinate bases and randomized vectors checked; integer phase identities, symbolic codelet coefficients and mutation rejection tested.
 
 ```sh
 cd bridge
-python3 -B run.py --slp 10 > /tmp/fft1024.slp
-python3 -B check.py results/1024.proof.gz
+python3 -B check.py results/1024.proof.gz results/65536.proof.gz
 python3 -B direct.py 1024
+cd native && sh try.sh
 ```
 
-The last check requires clang++. [More verification commands](bridge/README.md), [1,024-point circuit](bridge/results/1024.slp.gz), [65,536-point circuit](bridge/results/65536.slp.gz).
+[Full reproduction](bridge/README.md) · [Native verification](bridge/native/README.md)
 
-## Scope and limitations
-
-The candidate contribution is a recursively compatible general-angle fusion of Walsh sums/differences, child FFT butterflies and rotations. The decomposition and many constituent identities are known. Prior-art review has not yet established historical priority or optimality. This is not a claim about unrestricted asymptotic DFT complexity or conventional FLOP records. Small-angle cancellation in the exact-count circuit increases numerical error; the native tiled implementations have separate accuracy checks.
-
-[Earlier complex 5/2 and real-input 5/4 constructions](EARLIER.md) · [Detailed prior-art audit](NOVELTY.md)
+This is an explicit arithmetic upper bound, not a proven optimum, conventional FLOP record, or claim of unrestricted asymptotic novelty. Historical priority remains open; small-angle cancellation affects the exact-count circuit's numerical accuracy.

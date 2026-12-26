@@ -41,21 +41,10 @@ python3 -B direct.py 32 1024
 
 The structural verifier compares local expressions exactly and independently reconstructs the DFT decomposition. The matrix verifier uses a cyclotomic ring and does not rely on the recursive FFT specification. The 1,024-point modular check evaluates all roots in two prime fields and proves coefficient equality using an explicit integer numerator bound smaller than their product, rather than treating random fingerprints as proof. See [direct.csv](results/direct.csv). [counts.csv](results/counts.csv) includes the SHA-256 of each generated straight-line program.
 
-## Numerical and CPU evaluation
+## Numerical stability
 
-The direct codegen benchmark on an Apple M3 Max (double precision, complex 1024, one transform, 51 rounds) measured:
+For the exact-count 65,536-point circuit, the maximum observed relative L2 error versus vDSP was 9.55e-15. A guarded version disabling small-angle fusions uses 2,353,406 operations and gives 6.40e-16 on these test inputs. These are observed errors, not worst-case bounds. [Raw numerical checks](results/accuracy.csv) and [guarded checks](results/guarded_error.csv). Native tiled performance and verification are documented [separately](native/README.md).
 
-| Method | Median time (µs) |
-|---|---:|
-| FFTW PATIENT | 1.406 |
-| vDSP | 1.706 |
-| Old 5/2 global circuit | 11.589 |
-| New 7/3 global circuit | 11.850 |
+## Prior art
 
-These are not tuned native library results. The count improvement alone did not speed up this direct lowering. In numerical replay, relative L2 error versus vDSP was up to 9.55e-15 at length 65,536 on the test inputs; disabling certain small-angle fusions reduced this to 6.40e-16 with 2,353,406 operations. These are observed errors, not worst-case bounds.
-
-[Native timing](results/native.csv), [raw rounds](results/native_rows.csv), [numerical comparison](results/accuracy.csv), [guarded counts](results/guarded.csv), [guarded errors](results/guarded_error.csv). On Apple Silicon, the native benchmarking and error experiments can be rerun with `python3 -B bench_native.py`, `python3 -B replay.py`, and `python3 -B guard_large.py` (FFTW headers/library and Accelerate are required). The results files are overwritten on rerun.
-
-## Scope and attribution
-
-The contribution under investigation is the general-angle, recursively compatible fusion and its exact arithmetic count, not the known conjugate-pair decomposition or the individual butterfly identities. [Prior literature](rotation/prior.md) includes Linzer–Feig, Johnson–Frigo, Alman–Rao, Voronenko–Püschel and Sussman's Walsh construction. No identical 7/3 construction was found in the searches to date, but priority and optimality are not established. This construction was developed using AI-assisted experiments with a general optimization project and specialized search. The fixed schedule is fully reproducible without that project; it is not evidence that the general optimizer is necessary. Independent review of the all-length argument is welcome.
+[Prior literature](rotation/prior.md) distinguishes the known conjugate-pair decomposition, Walsh identities and diagonal scaling from the proposed recursively compatible general-angle fusion. Priority and optimality are not established.
