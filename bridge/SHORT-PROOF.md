@@ -32,14 +32,15 @@ For $0\le j<r/2$ put $j'=j+r/2$. In one real coordinate, keep $D_j=U_D+V_D$ and 
 S=D_j+G_{j'},\qquad B_j=S+2V_G,\qquad B_{j'}=S-2V_D.
 ```
 
-Fold any scale of $V$ into the factor 2. Use the same choice in both coordinates. At each frequency a complex value $K$ remains available, so
+Fold any scale of $V$ into the factor 2. Use the same choice in both coordinates. At each frequency $k$, let $K$ be the complex output we kept.
+
+- For $0 \le k \lt r/2$, we kept $K=D_k$. Set $\epsilon=-1$.
+- For $r/2 \le k \lt r$, we kept $K=G_k$. Set $\epsilon=+1$.
+
+In both cases the difference is
 
 ```math
-C=\epsilon(B-2K),\qquad
-(K,\epsilon)=\begin{cases}
-(D_k,-1)& k<r/2,\\
-(G_k,+1)& k\ge r/2.
-\end{cases}
+C=\epsilon(B-2K).
 ```
 
 ## 2. Compute both rotations in five more gates

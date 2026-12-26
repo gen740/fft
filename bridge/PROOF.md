@@ -23,11 +23,14 @@ $$
 
 [Alman–Rao, Algorithm 2](https://arxiv.org/pdf/2211.06459#page=7) gives this decomposition with sums and differences taken after the odd-branch DFTs. Call the two real sum/difference butterflies H and the final butterflies U and V. At $k=0$ no rotation is needed. At $2k=r$ use $c=1/\sqrt2$ and butterflies E to form $B+Z,Z-B$. At general angles define
 
-$$
- c=\max(\alpha,\beta),\qquad t=\min(\alpha,\beta)/c,\qquad
- R(x,y)=
- \begin{cases}(x+ty,y-tx)&2k<r,\\(y+tx,-x+ty)&2k>r.\end{cases}
-$$
+```math
+c=\max(\alpha,\beta),\qquad t=\min(\alpha,\beta)/c,\qquad
+R(x,y)=
+\begin{cases}
+(x+ty,y-tx)&2k \lt r,\\
+(y+tx,-x+ty)&2k \gt r.
+\end{cases}
+```
 
 For $P=(\alpha B+\beta Z)/c, Q=(-\beta B+\alpha Z)/c$, we have
 
@@ -41,11 +44,17 @@ Subscripts $R,I$ denote real and imaginary parts. The second rotation swaps the 
 
 Recall the identity from the [base construction](BASE-CASES.md). Write the lower butterflies as $A_h=X+(-1)^h aY, B_l=Z+(-1)^l bW$. Each upper butterfly takes a different output from each lower butterfly. Retain $A_h,B_l$ so that they feed different upper butterflies. After factoring out overall signs, their primary outputs are $p=A_h+\sigma cB_{1-l}, q=A_{1-h}+\tau c B_l$. For $\epsilon=\pm1$, set $z=A_h+\epsilon cB_l$. Then
 
-$$
-p=\begin{cases}z+2\sigma c Z&\sigma\ne\epsilon,\\z-2\sigma c(-1)^l bW&\sigma=\epsilon,\end{cases}
+```math
+p=\begin{cases}
+z+2\sigma c Z&\sigma\ne\epsilon,\\
+z-2\sigma c(-1)^l bW&\sigma=\epsilon,
+\end{cases}
 \quad
-q=\begin{cases}2X-z&\tau\ne\epsilon,\\z-2(-1)^h aY&\tau=\epsilon.\end{cases}
-$$
+q=\begin{cases}
+2X-z&\tau\ne\epsilon,\\
+z-2(-1)^h aY&\tau=\epsilon.
+\end{cases}
+```
 
 Expansion verifies each case. We omit two lower outputs and add one shared value $z$. If the other upper output is needed, a retained input gives it in one operation as $2x-p$ or $p-2s c y$. A subsequent fusion can omit this output too. Each fusion still introduces one intermediate and removes two distinct lower outputs. Each node participates in at most one fusion as a lower node and at most one as an upper node.
 
