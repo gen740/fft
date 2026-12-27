@@ -1,8 +1,10 @@
 # Reflect FFT
 
-Reflect pairs two real transforms and shares intermediate values across rotations. At **1,024 complex points**, it computes all outputs in **21,838 operations**, saving **402** over [Bridge](BRIDGE.md) when an FMA counts as one.
+For a power-of-two complex FFT, [Bridge](BRIDGE.md) and Reflect use $(7/3)N\log_2 N+O(N)$ real operations when each fused multiply-add (FMA) counts as one. The [Linzer–Feig construction](https://doi.org/10.1090/S0025-5718-1993-1159169-0) has leading coefficient $8/3$ under the same convention.
 
-[Read the Reflect paper (4 pages)](paper/reflect.pdf) · [Implementation](reflect/README.md) · [Lean circuit proof](lean/fma/AllPowers.lean) · [Verified counts](reflect/reference.csv)
+Reflect pairs two real transforms and shares intermediate values across rotations. It keeps Bridge’s $7/3$ coefficient and reduces the linear term. At **1,024 points**, that brings the count from **22,240 to 21,838**.
+
+[Reflect paper (4 pages)](paper/reflect.pdf) · [Implementation](reflect/README.md) · [Lean 4 proof](lean/fma/Indexed.lean) · [Prior work](bridge/PRIOR-ART.md) · [Bridge CPU benchmarks](BRIDGE.md#how-fast-is-the-22240-operation-circuit)
 
 ## One shared value saves one operation
 
@@ -27,15 +29,18 @@ python3 -B -m reflect 64 --cpp > fft64.hpp
 
 For $N=2^m$ the output is $X_k=\sum_{j=0}^{N-1} x_j e^{2\pi i jk/N}$, unnormalized and in natural order. A signed real addition, subtraction, multiplication or FMA costs one. Only constants independent of the input are precomputed. All input-dependent corrections and final output scales are included.
 
-| N | Bridge | Reflect `short` | Saved | Reflect FLOPs |
-|---:|---:|---:|---:|---:|
-| 64 | 796 | **774** | 22 | 1,358 |
-| 256 | 4,368 | **4,270** | 98 | 7,766 |
-| 1,024 | 22,240 | **21,838** | 402 | 40,438 |
-| 4,096 | 108,064 | **106,446** | 1,618 | 199,286 |
-| 8,192 | 235,237 | **232,000** | 3,237 | 436,122 |
+| N | Linzer–Feig | Bridge | Reflect `short` | Saved vs Bridge | Reflect FLOPs |
+|---:|---:|---:|---:|---:|---:|
+| 64 | 912 | 796 | **774** | 22 | 1,358 |
+| 256 | 5,008 | 4,368 | **4,270** | 98 | 7,766 |
+| 1,024 | 25,488 | 22,240 | **21,838** | 402 | 40,438 |
+| 4,096 | 123,792 | 108,064 | **106,446** | 1,618 | 199,286 |
+| 8,192 | 269,428 | 235,237 | **232,000** | 3,237 | 436,122 |
+| 65,536 | 2,679,696 | 2,340,640 | **2,314,702** | 25,938 | 4,390,006 |
 
-At 1,024 points, 3,238 additions or subtractions and 18,600 FMAs give **40,438 ordinary FLOPs** when each FMA counts twice. Bridge uses 40,218 FLOPs. These counts alone do not predict runtime.
+When an FMA counts twice, Reflect uses **40,438 FLOPs** at 1,024 points (3,238 adds or subtracts and 18,600 FMAs). That is 220 more FLOPs than Bridge. [Reflect counts](reflect/reference.csv) · [Baseline counts](bridge/results/counts.csv)
+
+**CPU time.** On a Core i9-9880H, the 1,024-point Bridge AVX2 kernel took 2.635 µs with interleaved data. The fastest of four FFTW modes took 1.325 µs. [These measurements](bridge/native/any/x86_64/exact/scheduled/README.md) apply to Bridge. Reflect has no comparable timing here.
 
 ## Reflect schedule and verification
 
@@ -45,7 +50,7 @@ For every $N=2^m$ with $m\ge3$, [Lean proves](lean/fma/Indexed.lean) that one fi
 T_m=\left(\frac73m-\frac{145}{72}\right)N+7-\frac{(-1)^m}{9}.
 ```
 
-The improvement over Bridge is in the linear term. The [proof](lean/fma/README.md#reflect) uses a recursive choice of retained wires and derives the rotation coefficients from compatible unit roots. The [Python generator](reflect/README.md#one-recurrence) is checked separately at finite sizes. For smaller coefficients at small angles, try `--policy guard`.
+The [proof](lean/fma/README.md#reflect) constructs the circuit over compatible unit roots. Lean derives its rotation coefficients and verifies all output coordinates. The [Python generator](reflect/README.md#one-recurrence) is checked separately at finite sizes. For smaller coefficients at small angles, try `--policy guard`.
 
 Run the circuit tests and compare the generated graphs with the Lean schedule at powers of two from 4 through 16,384. The second command requires Lean 4.35.0.
 
@@ -53,6 +58,10 @@ Run the circuit tests and compare the generated graphs with the Lean schedule at
 python3 -B -m unittest reflect.test_reflect
 python3 -B lean/fma/check.py --reflect-audit
 ```
+
+For an independent check of all 4,194,304 real matrix coefficients of the 1,024-point `short` program, run `python3 -B -m reflect 1024 --matrix`. This checks the ideal coefficients before floating-point rounding and can use substantial memory.
+
+**Floating-point accuracy.** For one seeded complex input per length, `short` in binary64 had relative L2 error $7.35\times10^{-16}$ at 1,024 points and $3.34\times10^{-15}$ at 65,536 points. The [test](reflect/check_accuracy.py) compares all outputs against a separate radix-2 FFT using 50-digit decimal arithmetic. These [sample errors](reflect/accuracy.csv) give no worst-case bound. Reproduce with `python3 -B reflect/check_accuracy.py`.
 
 ## Papers and related work
 
@@ -66,4 +75,4 @@ python3 -B lean/fma/check.py --reflect-audit
 > [!NOTE]
 > **AI contribution**
 >
-> The final circuit was selected by a custom search algorithm developed by the author, without any LLM in the search loop. An LLM assisted in designing the search space and implementing candidate transformations.
+> The final circuit was selected by a custom search algorithm developed by the author, without any LLM in the search loop. OpenAI Codex assisted with the search space, candidate implementations, Lean proofs and manuscript. The papers acknowledge Astra for implementation support.
