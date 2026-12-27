@@ -12,24 +12,25 @@ Reflect FFT: Sharing rotations across\\[2pt] paired real transforms\par}
 \vspace{3mm}
 \noindent{\large gen740\par}
 \begin{abstract}
-At 1,024 complex points, Reflect evaluates a discrete Fourier transform in
-21,838 scalar operations, saving 402 over Bridge when a fused multiply-add
-costs one. We pair two real transforms and move their sums and differences
-through matching rotations. This lets one temporary serve two outputs.
-The resulting schedule retains the leading coefficient $7/3$ and changes
-the linear coefficient from $-233/144$ to $-145/72$. For every power of two $N\ge8$, a
-\src{lean/fma/AllPowers.lean}{Lean 4 proof} constructs a single circuit
-with this exact cost and verifies both coordinates of every output.
-We check the Python implementation separately.
+Reflect computes a 1,024-point complex discrete Fourier transform in
+21,838 real operations when a fused multiply-add counts as one.
+We pair two real transforms and share intermediate values across
+matching rotations. For $N=2^m\ge8$ the resulting circuit uses
+$(7/3)N\log_2N-(145/72)N+O(1)$ operations.
+A \src{lean/fma/Indexed.lean}{Lean 4 proof} verifies the exact gate count and
+both coordinates of every output. We check the Python implementation separately.
 \end{abstract}
 
 \section{Introduction}
 An FFT can spend an operation producing a value that its parent immediately
-combines with another. Bridge~\cite{bridge} saves work by keeping opposite
-outputs of two child butterflies. Reflect extends sharing through the
-rotations themselves. The distinction matters at finite lengths. At
-1,024 points the two circuits start with the same 25,488 operations before
-sharing, yet Reflect uses 402 more shared links.
+combines with another. Our earlier FFT, Bridge~\cite{bridge}, saves work by
+keeping opposite outputs of two child butterflies. Reflect extends this
+sharing through the rotations themselves.
+
+Under unit-cost FMA, the split-radix FFT of Linzer and Feig~\cite{linzerfeig}
+has leading term $(8/3)N\log_2N$. Bridge and Reflect both achieve
+$(7/3)N\log_2N$. Reflect improves the linear coefficient from
+$-233/144$ in the refined Bridge circuit to $-145/72$.
 
 \paragraph{Cost model.}
 We compute all bins of the unnormalized positive-exponent transform
@@ -161,7 +162,7 @@ The eight-point pair returns that bin in full.
 
 \paragraph{Compatibility.}
 For pairs $(u,v)$ and $(w,z)$, keep $u,z$. If $u+v,w+z$ are
-available up to scale, three gates suffice:
+available up to scale, three gates suffice.
 \[
  d=u-cz,\qquad u+cw=d+c(w+z),\qquad v+cz=(u+v)-d.
 \]
@@ -206,56 +207,51 @@ counts $T_4=124$, $T_5=316$. The separate eight-point circuit gives $T_3=47$.
 
 \clearpage
 \section{Results}
-At 1,024 points both graphs start with 25,488 gates and both save
-42 through eight-point substitutions. The number of shared links rises
-from 3,206 to 3,608. This accounts for the entire difference of 402 gates
-in Table~\ref{tab:results}.
+At 1,024 points, Reflect saves 3,650 gates over Linzer and Feig and
+402 over Bridge (Table~\ref{tab:results}). Bridge and Reflect start with
+25,488 gates and save 42 through eight-point substitutions. Reflect
+increases the number of shared links from 3,206 to 3,608.
 
 \begin{center}
-\captionof{table}{Complete complex transforms. Gates count an FMA once and
-ordinary FLOPs count it twice. All Reflect rows use \code{short}.}
+\captionof{table}{Real gates per complex DFT. Reflect uses \code{short}. Each FMA counts once.}
 \label{tab:results}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrr@{}}
 \toprule
-$N$ & Bridge gates & Reflect gates & Saved & Bridge FLOPs & Reflect FLOPs\\
+$N$ & \textbf{Reflect} & Bridge~\cite{bridge} & Linzer--Feig~\cite{linzerfeig}\\
 \midrule
-64 & 796 & 774 & 22 & 1,366 & 1,358\\
-256 & 4,368 & 4,270 & 98 & 7,754 & 7,766\\
-1,024 & 22,240 & 21,838 & 402 & 40,218 & 40,438\\
-4,096 & 108,064 & 106,446 & 1,618 & 197,722 & 199,286\\
-8,192 & 235,237 & 232,000 & 3,237 & 432,303 & 436,122\\
+64 & \textbf{774} & 796 & 912\\
+256 & \textbf{4,270} & 4,368 & 5,008\\
+1,024 & \textbf{21,838} & 22,240 & 25,488\\
+4,096 & \textbf{106,446} & 108,064 & 123,792\\
+8,192 & \textbf{232,000} & 235,237 & 269,428\\
+65,536 & \textbf{2,314,702} & 2,340,640 & 2,679,696\\
 \bottomrule
 \end{tabular*}
 \end{center}
-
 \paragraph{Verification.}
-The \src{lean/fma/AllPowers.lean}{Lean theorem} uses a tower
-$w_0=i$, $w_{j+1}^2=w_j$ of unit roots. Taking $w_j=\exp(2\pi i/2^{j+2})$
-gives the stated convention. Lean derives the rotation coefficients
-and verifies that their denominators are nonzero. The \src{reflect/audit.py}{inventory audit}
-compares the raw gates, links and extra savings of all three graph types
-with the Lean schedule at powers of two from 4 through 16,384.
-The \src{reflect/verify.py}{circuit checker} separately verifies Fourier
-stages, signs and scales. At 64 points the independent
-\src{reflect/matrix.py}{matrix check} also verifies all 16,384 real
-coefficients of the emitted map.
+The \src{lean/fma/AllPowers.lean}{Lean proof} assumes unit roots
+$w_0=i$, $w_{j+1}^2=w_j$ and derives the rotation coefficients
+with nonzero denominators. Setting $w_j=\exp(2\pi i/2^{j+2})$ gives our convention.
+The \src{reflect/audit.py}{audit} checks real, paired and complex graph counts
+for powers of two from 4 to 16,384. At 1,024 points an independent
+\src{reflect/matrix.py}{matrix check} verifies all 4,194,304 real coefficients
+of the emitted \code{short} circuit exactly.
 
 \section{Discussion}
-The default circuit replaces 1,024 additions or subtractions with 622
-additional FMAs at 1,024 points. This saves 402 gates but costs 220 more
-ordinary FLOPs. Restoring some plain additions in the \code{flops}
-variant gives 22,180 gates and 39,924 FLOPs. Neither count predicts CPU
-time. Bridge timings apply only to the kernels measured there.
+\paragraph{Ordinary FLOPs.}
+At 1,024 points, Reflect uses 1,024 fewer additions or subtractions and
+622 more FMAs than Bridge. Counting FMAs twice gives 40,438 FLOPs
+for Reflect and 40,218 for Bridge, an increase of 220. At 65,536 points
+the counts are 4,390,006 and 4,343,130, respectively. Fewer gates alone
+do not imply a speedup.
 
-The correction $D-cx$ can lose precision when $t$ is small. The
-\code{guard} variant avoids selected small-angle fusions, raising the
-1,024-point count to 22,176 gates. We have no worst-case error bound.
+At 1,024 points, \code{flops} uses 22,180 gates and 39,924 FLOPs. To limit cancellation in
+$D-cx$, \code{guard} skips some fusions (22,176 gates). We have no worst-case error bound.
 
 \section{Conclusion}
-Reflect saves $19N/48-9/2+7(-1)^m/6$ gates over the refined Bridge
-count for $N\ge16$. The relative saving tends to zero. The proof
-establishes circuit existence at every depth. Verification of the Python
-emitter remains specific to the generated instance.
+Reflect saves $19N/48-9/2+7(-1)^m/6$ gates over refined Bridge for
+$N\ge16$. The relative saving tends to zero. Lean proves existence at every
+depth. We \src{reflect/verify.py}{check generated circuits} individually.
 
 \paragraph{Acknowledgments.}
 The author thanks Astra for implementation support. OpenAI Codex helped
@@ -266,6 +262,7 @@ selected the circuit without calling a language model.
 \begingroup\small
 \begin{thebibliography}{9}\setlength{\itemsep}{2pt}
 \bibitem{bridge} gen740. \src{paper/fft.pdf}{A complex FFT with leading coefficient $7/3$ under unit-cost fused multiply-add}. Research draft, 2026.
+\bibitem{linzerfeig} E.~Linzer and E.~Feig. \href{https://doi.org/10.1090/S0025-5718-1993-1159169-0}{Modified FFTs for fused multiply-add architectures}. \emph{Math. Comp.} \textbf{60}, 347--361, 1993.
 \bibitem{alman} J.~Alman and K.~Rao. \href{https://arxiv.org/abs/2211.06459v2}{Faster Walsh--Hadamard and discrete Fourier transforms from matrix non-rigidity}. arXiv:2211.06459v2, 2023.
 \bibitem{caprioli} P.~Caprioli. \href{https://doi.org/10.1109/ARITH64983.2025.00017}{On the flop and flap counts of the 2,8-split-radix FFT}. IEEE ARITH, 2025.
 \end{thebibliography}\endgroup

@@ -2,7 +2,7 @@
 
 For a power-of-two complex FFT, [Bridge](BRIDGE.md) and Reflect use $(7/3)N\log_2 N+O(N)$ real operations when each fused multiply-add (FMA) counts as one. The [Linzer–Feig construction](https://doi.org/10.1090/S0025-5718-1993-1159169-0) has leading coefficient $8/3$ under the same convention.
 
-Reflect pairs two real transforms and shares intermediate values across rotations. It keeps Bridge’s $7/3$ coefficient and reduces the linear term. At **1,024 points**, that brings the count from **22,240 to 21,838**.
+Reflect pairs two real transforms and shares intermediate values across rotations. It keeps Bridge’s $7/3$ coefficient and reduces the linear term. At **1,024 points**, Reflect saves **402 operations** over Bridge (21,838 vs. 22,240).
 
 [Reflect paper (4 pages)](paper/reflect.pdf) · [Implementation](reflect/README.md) · [Lean 4 proof](lean/fma/Indexed.lean) · [Prior work](bridge/PRIOR-ART.md) · [Bridge CPU benchmarks](BRIDGE.md#how-fast-is-the-22240-operation-circuit)
 
@@ -27,16 +27,16 @@ python3 -B -m reflect 64 --cpp > fft64.hpp
 
 ## Complex FFT counts
 
-For $N=2^m$ the output is $X_k=\sum_{j=0}^{N-1} x_j e^{2\pi i jk/N}$, unnormalized and in natural order. A signed real addition, subtraction, multiplication or FMA costs one. Only constants independent of the input are precomputed. All input-dependent corrections and final output scales are included.
+For $N=2^m$ the output is $X_k=\sum_{j=0}^{N-1} x_j e^{2\pi i jk/N}$, unnormalized and in natural order. A signed real addition, subtraction, multiplication or FMA costs one. Only constants independent of the input are precomputed. All input-dependent corrections and final output scales are included. Reflect uses the default `short` policy.
 
-| N | Linzer–Feig | Bridge | Reflect `short` | Saved vs Bridge | Reflect FLOPs |
-|---:|---:|---:|---:|---:|---:|
-| 64 | 912 | 796 | **774** | 22 | 1,358 |
-| 256 | 5,008 | 4,368 | **4,270** | 98 | 7,766 |
-| 1,024 | 25,488 | 22,240 | **21,838** | 402 | 40,438 |
-| 4,096 | 123,792 | 108,064 | **106,446** | 1,618 | 199,286 |
-| 8,192 | 269,428 | 235,237 | **232,000** | 3,237 | 436,122 |
-| 65,536 | 2,679,696 | 2,340,640 | **2,314,702** | 25,938 | 4,390,006 |
+| N | **Reflect** | Bridge | Linzer–Feig |
+|---:|---:|---:|---:|
+| 64 | **774** | 796 | 912 |
+| 256 | **4,270** | 4,368 | 5,008 |
+| 1,024 | **21,838** | 22,240 | 25,488 |
+| 4,096 | **106,446** | 108,064 | 123,792 |
+| 8,192 | **232,000** | 235,237 | 269,428 |
+| 65,536 | **2,314,702** | 2,340,640 | 2,679,696 |
 
 When an FMA counts twice, Reflect uses **40,438 FLOPs** at 1,024 points (3,238 adds or subtracts and 18,600 FMAs). That is 220 more FLOPs than Bridge. [Reflect counts](reflect/reference.csv) · [Baseline counts](bridge/results/counts.csv)
 
