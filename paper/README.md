@@ -15,7 +15,7 @@ The [64-point example](../reflect/README.md#trace-the-64-point-graph) traces one
 
 Section 2 proves the 7/3 bound. Follow the 16-point example from the retained wires in Figure 1 through the five-gate rotation in Figure 2 to the four output bins. Section 3 summarizes counts, verification and timings.
 
-This is a research draft by gen740 and Astra. No claim of priority, optimality, universal CPU superiority or an unrestricted complexity record is intended. The initial 19-length experiment and the exploratory revision for odd products use separate data. No external submission has been made.
+Both research drafts are by gen740. No claim of priority, optimality, universal CPU superiority or an unrestricted complexity record is intended. The initial 19-length experiment and the exploratory revision for odd products use separate data. No external submission has been made.
 
 ## Build both papers
 

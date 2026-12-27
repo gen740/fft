@@ -1,5 +1,5 @@
 \input{preamble}
-\hypersetup{pdftitle={Reflect FFT: Sharing rotations across paired real transforms},pdfauthor={gen740, Astra}}
+\hypersetup{pdftitle={Reflect FFT: Sharing rotations across paired real transforms},pdfauthor={gen740}}
 \fancyhead[L]{\small\textsc{Reflect FFT}}
 \newcommand{\src}[2]{\href{https://github.com/gen740/fft/blob/main/#1}{#2}}
 \begin{document}
@@ -10,7 +10,7 @@
 \noindent{\color{ink}\fontsize{24}{27}\selectfont\bfseries
 Reflect FFT: Sharing rotations across\\[2pt] paired real transforms\par}
 \vspace{3mm}
-\noindent{\large gen740, Astra\par}
+\noindent{\large gen740\par}
 \begin{abstract}
 At 1,024 complex points, Reflect evaluates a discrete Fourier transform in
 21,838 scalar operations, saving 402 over Bridge when a fused multiply-add
@@ -259,7 +259,7 @@ emitter remains specific to the generated instance.
 
 \begingroup\small
 \begin{thebibliography}{9}\setlength{\itemsep}{2pt}
-\bibitem{bridge} gen740 and Astra. \src{paper/fft.pdf}{A complex FFT with leading coefficient $7/3$ under unit-cost fused multiply-add}. Research draft, 2026.
+\bibitem{bridge} gen740. \src{paper/fft.pdf}{A complex FFT with leading coefficient $7/3$ under unit-cost fused multiply-add}. Research draft, 2026.
 \bibitem{alman} J.~Alman and K.~Rao. \href{https://arxiv.org/abs/2211.06459v2}{Faster Walsh--Hadamard and discrete Fourier transforms from matrix non-rigidity}. arXiv:2211.06459v2, 2023.
 \bibitem{caprioli} P.~Caprioli. \href{https://doi.org/10.1109/ARITH64983.2025.00017}{On the flop and flap counts of the 2,8-split-radix FFT}. IEEE ARITH, 2025.
 \end{thebibliography}\endgroup
