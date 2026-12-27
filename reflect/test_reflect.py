@@ -15,7 +15,7 @@ from .count import short_count
 CASES = [
     (real, policy)
     for real in (False, True)
-    for policy in (("short", "guard") if real else ("short", "guard", "mixed", "flops"))
+    for policy in (("short", "direct", "guard") if real else ("short", "direct", "guard", "mixed", "flops"))
 ]
 
 
@@ -89,6 +89,12 @@ class TransformTests(unittest.TestCase):
 
 
 class ReferenceTests(unittest.TestCase):
+    def test_direct(self):
+        for m in range(3, 11):
+            for real in (True, False):
+                p = plan(1 << m, real=real, policy="direct")
+                self.assertEqual(p.ops, short_count(1 << m, real=real))
+
     def test_short_count(self):
         for m in range(3, 101):
             n = 1 << m

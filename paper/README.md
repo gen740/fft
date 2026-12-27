@@ -1,20 +1,37 @@
-# A complex FFT with leading coefficient 7/3 under unit-cost fused multiply-add
+# FFT papers
 
-[Paper (7 pages)](fft.pdf) · [LaTeX source](fft.tex) · [Elementary proof](construction.tex) · [Finite refinement](../bridge/PROOF.md) · [Base cases](../bridge/BASE-PROOF.md) · [Lean checks](../lean/fma/README.md) · [Measurement protocol](../bridge/native/any/REPRODUCE.md)
+| Paper | PDF | LaTeX | 1,024 complex points |
+|---|---|---|---:|
+| Reflect · Sharing rotations across paired real transforms | [4 pages](reflect.pdf) | [reflect.tex](reflect.tex) | 21,838 gates |
+| Bridge · A complex FFT with leading coefficient 7/3 | [7 pages](fft.pdf) | [fft.tex](fft.tex) | 22,240 gates |
+
+## Reflect
+
+The [64-point example](../reflect/README.md#trace-the-64-point-graph) traces one five-FMA block. The [Lean proof](../lean/fma/AllPowers.lean) constructs one circuit for every power of two. It proves both the Fourier outputs and the cost, including the linear term. The [proof guide](../lean/fma/README.md#reflect) describes the scalar and root assumptions. The Python scheduler and its emitted programs have separate finite checks.
+
+## Bridge
+
+[Elementary proof](construction.tex) · [Finite refinement](../bridge/PROOF.md) · [Base cases](../bridge/BASE-PROOF.md) · [Lean checks](../lean/fma/README.md) · [Measurement protocol](../bridge/native/any/REPRODUCE.md)
 
 Section 2 proves the 7/3 bound. Follow the 16-point example from the retained wires in Figure 1 through the five-gate rotation in Figure 2 to the four output bins. Section 3 summarizes counts, verification and timings.
 
 This is a research draft by gen740 and Astra. No claim of priority, optimality, universal CPU superiority or an unrestricted complexity record is intended. The initial 19-length experiment and the exploratory revision for odd products use separate data. No external submission has been made.
 
-## Build
+## Build both papers
 
 Use Python 3.13+ and a recent TeX Live with pdfLaTeX, newtx, microtype, TikZ and the standard AMS packages. Run from this directory.
 
 ```sh
+pdflatex -halt-on-error reflect.tex
+pdflatex -halt-on-error reflect.tex
+
+# Bridge
 python3 -B tables.py
 pdflatex -halt-on-error fft.tex
 pdflatex -halt-on-error fft.tex
 ```
+
+## Bridge benchmark data
 
 The generated `figures-data.tex` is included so the paper can also be compiled on its own. `tables.py` reads the paired raw trials in `../bridge/native/any`. It recomputes the fastest FFTW mode per case, ratios, duplicate-plan variability, planning costs, load summaries and tables. See [reproduction commands](../bridge/native/any/REPRODUCE.md).
 

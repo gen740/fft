@@ -9,7 +9,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("n", nargs="?", type=int, default=1024)
     p.add_argument("--real", action="store_true", help="real input with n/2+1 output bins")
-    p.add_argument("--policy", choices=("short", "guard", "mixed", "flops"), default="short")
+    p.add_argument("--policy", choices=("short", "direct", "guard", "mixed", "flops"), default="short")
     g = p.add_mutually_exclusive_group()
     g.add_argument("--cpp", action="store_true", help="emit a standalone C++17 header")
     g.add_argument("--slp", action="store_true", help="emit only the ABFMA 3 stream")
@@ -23,7 +23,7 @@ def main():
     if opts.n < 2 or opts.n & (opts.n - 1):
         p.error("expected a power of two of at least 2")
     if opts.real and opts.policy in ("mixed", "flops"):
-        p.error("real mode supports short or guard")
+        p.error("real mode supports short, direct or guard")
     if opts.matrix and opts.n > 1024:
         p.error("the demo limits the quadratic matrix check to 1024 samples")
     f = plan(opts.n, real=opts.real, policy=opts.policy)

@@ -21,7 +21,7 @@ structure RootTable (R : Type) [CommRing R] where
 
 variable {R : Type} [CommRing R] (t : RootTable R)
 
-private def offset (r k : Nat) :=
+def offset (r k : Nat) :=
   if k < r then k else if k < 2*r then k-r else if k < 3*r then k-2*r else k-3*r
 
 def recursiveFFT : Nat → (Nat → R) → Nat → R

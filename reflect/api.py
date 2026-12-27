@@ -10,6 +10,7 @@ from .count import short_count
 from .emit import issue
 from .graph import Graph, RealGraph
 from .schedule import schedule
+from .direct import direct
 from .verify import validate
 
 
@@ -111,18 +112,19 @@ def plan(n, *, real=False, policy="short"):
     """Build a transform of power-of-two length, including its exact certificate.
 
     The short policy minimizes scalar operations in the frozen search.
+    direct uses a closed orientation rule on the same graph.
     guard avoids small-angle cancellation. mixed and flops are complex only.
     """
     if not __debug__:
         raise RuntimeError("exact checks require assertions")
     if not isinstance(n, int) or n < 2 or n & (n - 1):
         raise ValueError("expected a power of two of at least 2")
-    choices = ("short", "guard") if real else ("short", "guard", "mixed", "flops")
+    choices = ("short", "direct", "guard") + (() if real else ("mixed", "flops"))
     if policy not in choices:
         raise ValueError("choose a policy from " + ", ".join(choices))
     graph = (RealGraph if real else Graph)(n.bit_length() - 1)
-    cert, a, b = issue(graph, schedule(graph, policy))
-    if policy == "short":
+    cert, a, b = issue(graph, direct(graph) if policy == "direct" else schedule(graph, policy))
+    if policy in ("short", "direct"):
         assert a + b == 2 * len(graph.cells) - len(graph.links) - graph.extra
         assert a + b == short_count(n, real=real)
     del graph

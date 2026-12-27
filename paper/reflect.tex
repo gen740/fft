@@ -1,0 +1,266 @@
+\input{preamble}
+\hypersetup{pdftitle={Reflect FFT: Sharing rotations across paired real transforms},pdfauthor={gen740, Astra}}
+\fancyhead[L]{\small\textsc{Reflect FFT}}
+\newcommand{\src}[2]{\href{https://github.com/gen740/fft/blob/main/#1}{#2}}
+\begin{document}
+\thispagestyle{plain}
+\noindent\textcolor{blue}{\small\sffamily\bfseries RESEARCH DRAFT}\hfill
+{\small 27 December 2026}\par
+\vspace{5mm}
+\noindent{\color{ink}\fontsize{24}{27}\selectfont\bfseries
+Reflect FFT: Sharing rotations across\\[2pt] paired real transforms\par}
+\vspace{3mm}
+\noindent{\large gen740, Astra\par}
+\begin{abstract}
+At 1,024 complex points, Reflect evaluates a discrete Fourier transform in
+21,838 scalar operations, saving 402 over Bridge when a fused multiply-add
+costs one. We pair two real transforms and move their sums and differences
+through matching rotations. This lets one temporary serve two outputs.
+The resulting schedule retains the leading coefficient $7/3$ and changes
+the linear coefficient from $-233/144$ to $-145/72$. For every power of two $N\ge8$, a
+\src{lean/fma/AllPowers.lean}{Lean 4 proof} constructs a single circuit
+with this exact cost and verifies both coordinates of every output.
+We check the Python implementation separately.
+\end{abstract}
+
+\section{Introduction}
+An FFT can spend an operation producing a value that its parent immediately
+combines with another. Bridge~\cite{bridge} saves work by keeping opposite
+outputs of two child butterflies. Reflect extends sharing through the
+rotations themselves. The distinction matters at finite lengths. At
+1,024 points the two circuits start with the same 25,488 operations before
+sharing, yet Reflect uses 402 more shared links.
+
+\paragraph{Cost model.}
+We compute all bins of the unnormalized positive-exponent transform
+$X_k=\sum_{j=0}^{N-1}x_j e^{2\pi i jk/N}$, in natural order, for $N=2^m$.
+Each real addition, subtraction, multiplication or signed fused multiply-add
+(FMA) costs one gate, following the flap convention~\cite{caprioli}.
+We precompute input-independent coefficients. All arithmetic on data,
+including final scaling, is charged. An FMA counts twice in ordinary FLOPs.
+
+\paragraph{Scope.}
+The conjugate-pair split and the exchange of sums with transforms
+are established techniques~\cite{alman}. Our contribution here is a
+recursive choice of retained operands that makes the sharing possible
+at every depth. Section~2 derives the circuit and its cost. Section~3
+compares it with circuits generated at finite lengths.
+
+\section{Methods}
+\subsection{Pair the real transforms}
+Write $x=a+ib$ with real $a,b$, and let their transforms at $k$ be
+$C_a+iS_a$ and $C_b+iS_b$. Conjugate symmetry of each real transform gives
+\begin{equation}
+ X_{\pm k}=(C_a\mp S_b)+i(C_b\pm S_a).
+ \label{eq:pair}
+\end{equation}
+The two signs recover both bins for arbitrary complex input. For $k=0,N/2$
+the sine components vanish and we return each bin once. Moving these
+combinations inside the final merge lets us use a rotation output before
+its complementary output has been formed.
+
+\clearpage
+\subsection{Move a sum through two rotations}
+At length $n=4r$, let $E,D,G$ be the transforms on indices $2j,4j+1,4j-1$
+taken cyclically. Grouping the Fourier sum by these classes gives the
+conjugate-pair split~\cite{alman}
+\[
+ X_k=E_k+\cos\theta\,(D_k+G_k)+i\sin\theta\,(D_k-G_k),
+ \qquad \theta=2\pi k/n.
+\]
+An internal paired problem returns the sum and difference of two real
+transforms. If the same rotation $L$ acts on both copies, then
+$L(u\pm v)=Lu\pm Lv$. We can therefore postpone the sum and difference
+until after the rotations. At the root we use the crossed combinations
+in~\eqref{eq:pair} instead. For an interior angle, fold $\cos\theta$ into
+the next merge and put $t=\tan\theta$. The endpoint angles are handled
+separately in Section~\ref{sec:count}.
+
+\paragraph{A five-gate block.}
+Choose signs as in the 64-point example below. With scalar inputs $x,y,w,z$,
+two rotations would form
+\[
+ P=x+ty,\quad Q=y-tx,\qquad S=w+tz,\quad U=tw-z.
+\]
+The consumer needs $A=P+U$ and $B=Q+S$. Keep only $P,S$, set
+$c=1+t^2$, and compute
+\begin{equation}
+ D=P+tS,\qquad A=D-cz,\qquad tB=D-cx.\label{eq:five}
+\end{equation}
+Indeed, expanding $D$ gives $x+ty+tw+t^2z$. Subtracting $cz$ leaves
+$P+tw-z$, and subtracting $cx$ leaves $t(y-tx+S)$.
+A subsequent FMA using $bB$ takes $(b/t)(tB)$ instead. This requires
+$t\ne0$ and a consumer that can absorb the scale.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=.72cm,wire/.style={draw=ink!60,line width=.85pt},
+gate/.style={circle,fill=ink,inner sep=2.4pt},lab/.style={font=\small}]
+\foreach \shift/\name in {0/Direct,7.7/Reflect}{
+ \begin{scope}[xshift=\shift cm]
+ \node[anchor=west,font=\bfseries] at (-.55,1.05) {\name};
+ \foreach \j/\v in {0/x,1/y,2/w,3/z}{
+ \node[fill=ink,rectangle,inner sep=2pt,label=left:$\v$] (i\j) at (0,-\j) {};}
+ \node[gate,label=above:$P$] (p) at (2,-1) {};
+ \node[gate,label=above:$S$] (s) at (2,-2) {};
+ \draw[wire] (i0)--(p)--(i1) (i2)--(s)--(i3);
+ \ifdim\shift pt=0pt
+ \node[gate,fill=amber,label=above:{\color{amber}$Q$}] (q) at (2,0) {};
+ \node[gate,fill=amber,label=above:{\color{amber}$U$}] (u) at (2,-3) {};
+ \node[gate,label=right:$B$] (b) at (5.6,0) {};
+ \node[gate,label=right:$A$] (a) at (5.6,-3) {};
+ \draw[wire] (i1)--(q)--(i0) (i2)--(u)--(i3) (q)--(b)--(s) (p)--(a)--(u);
+ \else
+ \node[gate,fill=blue,label=above:{\color{blue}$D$}] (d) at (3.6,-1.5) {};
+ \node[gate,label=right:$tB$] (b) at (5.6,0) {};
+ \node[gate,label=right:$A$] (a) at (5.6,-3) {};
+ \draw[wire] (i0)--(b) (i3)--(a);
+ \draw[blue,very thick] (p)--(d)--(s) (b)--(d)--(a);
+ \fi
+ \end{scope}}
+\end{tikzpicture}
+\captionof{figure}{Each circle costs one gate. Sharing $D$ replaces $Q,U$ and reduces six gates to five. The square inputs already exist in both schedules.}
+\end{center}
+
+\paragraph{Trace at $N=64$.}
+In the \src{reflect/README.md}{generated C++ example}, $t=\tan(3\pi/32)$.
+The four inputs are wires 596, 605, 588 and 601 in that order.
+Wires 714 and 716 hold $P,S$. Wire 720 supplies $D$ to both 721 and 722,
+which hold $A,tB$. The same wire must be available wherever a later
+correction needs it. The generator checks these choices jointly.
+
+\paragraph{Choosing the retained side.}
+A binary variable selects which output to retain at each shared link.
+A correction can reuse an input only if the preceding link makes it
+available. When $x,z$ are unavailable but $y,w$ survive, set $s=1/t$
+and use $D'=P-sS$. Then
+\[
+ A=D'+(t+s)w,\qquad sB=-D'+(t+s)y.
+\]
+The implementation checks parity constraints on its graph. The proof
+below instead fixes the choices recursively, without a solver.
+
+\clearpage
+\subsection{Construct the circuit from partial outputs}\label{sec:count}
+\begin{theorem}
+For $N=2^m$, $m\ge3$, a circuit computes all complex DFT bins using
+\begin{equation}
+ T_m=\left(\frac73 m-\frac{145}{72}\right)2^m+7-\frac{(-1)^m}{9}
+ \label{eq:cost}
+\end{equation}
+signed scalar gates, including all output scaling.
+\end{theorem}
+\begin{proof}
+Write $N=4r$. We induct on two kinds of partial transforms.
+A real child (cost $U_m$) leaves each output pair $a\pm b$ as its
+operands, with a known scale allowed on $b$. It returns the quarter-frequency
+bin directly. A paired child ($V_m$) forms the sum and difference of
+two real transforms. For each of these it retains one of the DC and
+Nyquist outputs, plus a correction for recovering the other. At the
+quarter frequency it retains the difference and one operand per coordinate.
+The eight-point pair returns that bin in full.
+
+\paragraph{Compatibility.}
+For pairs $(u,v)$ and $(w,z)$, keep $u,z$. If $u+v,w+z$ are
+available up to scale, three gates suffice:
+\[
+ d=u-cz,\qquad u+cw=d+c(w+z),\qquad v+cz=(u+v)-d.
+\]
+For difference corrections use $d=u+cz$ and subtract $c(z-w)$ or $u-v$.
+The parent chooses the DC or Nyquist side for the paired sum. The
+difference uses the same side at lengths four and eight. This relation
+flips each time the length quadruples. Choosing opposite first sides
+in the two odd children then supplies matching corrections. The
+\src{lean/fma/ReflectPorts.lean}{endpoint construction} verifies both choices.
+
+\paragraph{Counting.}
+Let $Z=U_{m-1}+V_{m-2}$ and $e=[m=5]$. The bases
+$(U_2,V_2)=(4,13)$ and $(U_3,V_3)=(13,44)$ omit the unused gates.
+For $m\ge4$ the \src{lean/fma/ReflectMerge.lean}{merges} cost
+\[
+\begin{aligned}
+ U_m&=Z+4+8(r/2-1)+(1-e),\\
+ V_m&=2Z+26+40(r/2-1)+2(1-e),\\
+ T_m&=2Z+30+40(r/2-1)+2(1-e).
+\end{aligned}
+\]
+The constants cover DC and $\pi/4$. A real node completes two pairs
+in four gates. A paired node spends five on the even endpoints, six
+on the odd endpoints, three retaining the selected sides and twelve
+at $\pi/4$. The complex root completes eight child outputs, spends
+eight gates combining them and fourteen at $\pi/4$.
+
+At each $0<k<r/2$, a real
+merge uses four even outputs and four rotation gates. For two copies,
+four retained rotation outputs feed two rows of 18 gates each
+(five even, three rotation corrections, ten final). At $k=r/4$ the
+partial quarter bin costs one more gate per copy unless $r=8$.
+The four indices $k+jr$ for $0\le j<4$ and their negatives form
+disjoint groups. Together with the endpoint groups they cover all
+$N$ bins by~\eqref{eq:pair}.
+
+Thus $V_m=T_m-4$ and $2U_m=T_m-3N+2$ for $m\ge4$.
+Substitution gives $T_m=T_{m-1}+2T_{m-2}+7N/2-14$ for $m\ge6$.
+Equation~\eqref{eq:cost} satisfies this recurrence and the initial
+counts $T_4=124$, $T_5=316$. The separate eight-point circuit gives $T_3=47$.
+\end{proof}
+
+\clearpage
+\section{Results}
+At 1,024 points both graphs start with 25,488 gates and both save
+42 through eight-point substitutions. The number of shared links rises
+from 3,206 to 3,608. This accounts for the entire difference of 402 gates
+in Table~\ref{tab:results}.
+
+\begin{center}
+\captionof{table}{Complete complex transforms. Gates count an FMA once and
+ordinary FLOPs count it twice. All Reflect rows use \code{short}.}
+\label{tab:results}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+$N$ & Bridge gates & Reflect gates & Saved & Bridge FLOPs & Reflect FLOPs\\
+\midrule
+64 & 796 & 774 & 22 & 1,366 & 1,358\\
+256 & 4,368 & 4,270 & 98 & 7,754 & 7,766\\
+1,024 & 22,240 & 21,838 & 402 & 40,218 & 40,438\\
+4,096 & 108,064 & 106,446 & 1,618 & 197,722 & 199,286\\
+8,192 & 235,237 & 232,000 & 3,237 & 432,303 & 436,122\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+\paragraph{Verification.}
+The \src{lean/fma/AllPowers.lean}{Lean theorem} uses a tower
+$w_0=i$, $w_{j+1}^2=w_j$ of unit roots. Taking $w_j=\exp(2\pi i/2^{j+2})$
+gives the stated convention. Lean derives the rotation coefficients
+and verifies that their denominators are nonzero. The \src{reflect/audit.py}{inventory audit}
+compares the raw gates, links and extra savings of all three graph types
+with the Lean schedule at powers of two from 4 through 16,384.
+The \src{reflect/verify.py}{circuit checker} separately verifies Fourier
+stages, signs and scales. At 64 points the independent
+\src{reflect/matrix.py}{matrix check} also verifies all 16,384 real
+coefficients of the emitted map.
+
+\section{Discussion}
+The default circuit replaces 1,024 additions or subtractions with 622
+additional FMAs at 1,024 points. This saves 402 gates but costs 220 more
+ordinary FLOPs. Restoring some plain additions in the \code{flops}
+variant gives 22,180 gates and 39,924 FLOPs. Neither count predicts CPU
+time. Bridge timings apply only to the kernels measured there.
+
+The correction $D-cx$ can lose precision when $t$ is small. The
+\code{guard} variant avoids selected small-angle fusions, raising the
+1,024-point count to 22,176 gates. We have no worst-case error bound.
+
+\section{Conclusion}
+Reflect saves $19N/48-9/2+7(-1)^m/6$ gates over the refined Bridge
+count for $N\ge16$. The relative saving tends to zero. The proof
+establishes circuit existence at every depth. Verification of the Python
+emitter remains specific to the generated instance.
+
+\begingroup\small
+\begin{thebibliography}{9}\setlength{\itemsep}{2pt}
+\bibitem{bridge} gen740 and Astra. \src{paper/fft.pdf}{A complex FFT with leading coefficient $7/3$ under unit-cost fused multiply-add}. Research draft, 2026.
+\bibitem{alman} J.~Alman and K.~Rao. \href{https://arxiv.org/abs/2211.06459v2}{Faster Walsh--Hadamard and discrete Fourier transforms from matrix non-rigidity}. arXiv:2211.06459v2, 2023.
+\bibitem{caprioli} P.~Caprioli. \href{https://doi.org/10.1109/ARITH64983.2025.00017}{On the flop and flap counts of the 2,8-split-radix FFT}. IEEE ARITH, 2025.
+\end{thebibliography}\endgroup
+\end{document}

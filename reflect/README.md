@@ -28,6 +28,7 @@ Run from the repository root with Python 3.13 or newer and assertions enabled. T
 ```sh
 python3 -B -m reflect 1024
 python3 -B -m reflect 1024 --policy guard
+python3 -B -m reflect 1024 --policy direct --matrix
 python3 -B -m reflect 1024 --real
 python3 -B -m reflect 64 --matrix
 ```
@@ -125,7 +126,9 @@ Thus the leading coefficient is $168/72=7/3$ and the linear coefficient is $-145
 
 Run `python3 -B lean/fma/check.py --reflect-audit` from the repository root with Lean 4.35.0. The optional [audit](audit.py) generates fresh real, paired and complex graphs at each power of two from 4 to 16,384. It solves and checks the orientation constraints and sends the three inventories to Lean for comparison. Python supplies the measurements. Lean checks equality with the model.
 
-The all-size theorem concerns the schedule. The existence of compatible orientations and the agreement of the Python wiring with those inventories at arbitrary depths remain open. Each generated circuit has its own exact check. The native timing results for Bridge do not apply to Reflect.
+The [direct policy](direct.py) assigns one bit per link before checking any equations. Most roles have fixed bits. A level-dependent link takes $q(m)=\lfloor m/2\rfloor\bmod 2$, so $q(m+2)=1-q(m)$. The policy stops on any failed equation. It never falls back to a solver.
+
+[Orientation.lean](../lean/fma/Orientation.lean) proves that this assignment works at every depth for the modeled rows. The audit also compares boundary row multiplicities with Lean. The [all-length circuit theorem](../lean/fma/AllPowers.lean) uses a separate recursive construction with compatible partial outputs. Its [induction](../lean/fma/ReflectCircuit.lean) establishes that the cost is attainable. It does not assume that the graph generator follows the orientation model, or certify the Python source. Each generated circuit has its own exact check. The native timing results for Bridge do not apply to Reflect.
 
 ```sh
 python3 -B -m reflect 64 --slp > reflect64.slp

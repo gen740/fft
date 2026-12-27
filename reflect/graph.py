@@ -22,6 +22,7 @@ def neg(a):
 class Graph(Mirror):
     def __init__(self, m):
         self.consumers = {}
+        self.dc_level = {}
         super().__init__(m, True, mode=set(), early=())
 
     def split(self, x, n, *, paired=False):
@@ -155,7 +156,11 @@ class Graph(Mirror):
             (br, bi), (xr, xi) = [u[k] for u in odd]
             (dr, di), (yr, yi) = [u[k + r // 2 + 1] for u in odd]
             if not k or 2 * k == r:
+                start = len(self.cells)
                 pr = bf(br, xr, tag="J")
+                if k == 0:
+                    for cell in range(start, len(self.cells)):
+                        self.dc_level[cell] = m
                 pi = bf(dr, yr, tag="J")
                 self.mark("D", [*pr, *pi])
             else:
@@ -241,6 +246,7 @@ class RealGraph(Graph):
 
     def __init__(self, m):
         self.consumers = {}
+        self.dc_level = {}
         Real.__init__(self, m, True, True)
         self.rot = True
 
