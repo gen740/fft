@@ -2,6 +2,10 @@
 
 An FFT construction for powers of two, using the same signed scalar FMA model as [Bridge](../bridge/README.md). It pairs real transforms, moves the sums and differences past two rotations and combines opposite frequencies at the root. It reuses Bridge's scalar primitives and certificate reader. The layout and orientation rules were selected by offline search. The tables ship with the generator and require no training at runtime.
 
+The [Apple arm64 NEON kernel](neon/README.md) computes one 1,024-point complex transform in 21,838 scalar operations. See the [matched comparison](neon/README.md#apple-m3-max-results) with Bridge and FFTW for both memory layouts.
+
+The [FFTW fork](https://github.com/gen740/fftw/tree/reflect/dft/reflect) adds optional Apple arm64 NEON and Linux x86-64 AVX2/FMA plans for both signs. [Table 6](../paper/README.md#reproduce-table-6) compares execution before and after the patch at equal planning effort.
+
 ## Trace the 64-point graph
 
 ![Two rotations and two sums become five FMAs](../assets/reflect64.svg)
@@ -128,7 +132,7 @@ Run `python3 -B lean/fma/check.py --reflect-audit` from the repository root with
 
 The [direct policy](direct.py) assigns one bit per link before checking any equations. Most roles have fixed bits. A level-dependent link takes $q(m)=\lfloor m/2\rfloor\bmod 2$, so $q(m+2)=1-q(m)$. The policy stops on any failed equation. It never falls back to a solver.
 
-[Orientation.lean](../lean/fma/Orientation.lean) proves that this assignment works at every depth for the modeled rows. The audit also compares boundary row multiplicities with Lean. The [all-length circuit theorem](../lean/fma/AllPowers.lean) uses a separate recursive construction with compatible partial outputs. Its [induction](../lean/fma/ReflectCircuit.lean) establishes that the cost is attainable. It does not assume that the graph generator follows the orientation model, or certify the Python source. Each generated circuit has its own exact check. The native timing results for Bridge do not apply to Reflect.
+[Orientation.lean](../lean/fma/Orientation.lean) proves that this assignment works at every depth for the modeled rows. The audit also compares boundary row multiplicities with Lean. The [all-length circuit theorem](../lean/fma/AllPowers.lean) uses a separate recursive construction with compatible partial outputs. Its [induction](../lean/fma/ReflectCircuit.lean) establishes that the cost is attainable. It does not assume that the graph generator follows the orientation model, or certify the Python source. Each generated circuit has its own exact check. The [NEON checks](neon/README.md#arithmetic-and-implementation-checks) additionally cover register allocation, compiled arithmetic counts and numerical agreement with the scalar schedule.
 
 ```sh
 python3 -B -m reflect 64 --slp > reflect64.slp

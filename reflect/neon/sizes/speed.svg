@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="412" viewBox="0 0 900 412" font-family="Arial, sans-serif" fill="#132e46">
+<title>FFTW execution time divided by Reflect execution time on Apple M3 Max</title>
+<rect width="900" height="412" fill="white"/>
+<text x="24" y="32" text-anchor="start" fill="#132e46" font-size="23" font-weight="700">FFTW time / Reflect time</text>
+<text x="24" y="57" text-anchor="start" fill="#436078" font-size="15" font-weight="400">Apple M3 Max   ·   double precision   ·   median of 63 paired rounds</text>
+<circle cx="650" cy="32" r="5" fill="#006ca8"/>
+<text x="664" y="38" text-anchor="start" fill="#006ca8" font-size="17" font-weight="700">Interleaved</text>
+<rect x="786.5" y="27.5" width="9" height="9" fill="#b3430a"/>
+<text x="805" y="38" text-anchor="start" fill="#b3430a" font-size="17" font-weight="700">Split</text>
+<rect x="74" y="76" width="792" height="92" fill="#edf6fc"/>
+<path d="M74 352.0 H866" stroke="#c9d7e0" stroke-width="1"/>
+<text x="62" y="357.0" text-anchor="end" fill="#132e46" font-size="14" font-weight="400">0×</text>
+<path d="M74 306.0 H866" stroke="#c9d7e0" stroke-width="1"/>
+<text x="62" y="311.0" text-anchor="end" fill="#132e46" font-size="14" font-weight="400">0.25×</text>
+<path d="M74 260.0 H866" stroke="#c9d7e0" stroke-width="1"/>
+<text x="62" y="265.0" text-anchor="end" fill="#132e46" font-size="14" font-weight="400">0.5×</text>
+<path d="M74 214.0 H866" stroke="#c9d7e0" stroke-width="1"/>
+<text x="62" y="219.0" text-anchor="end" fill="#132e46" font-size="14" font-weight="400">0.75×</text>
+<path d="M74 168.0 H866" stroke="#132e46" stroke-width="2"/>
+<text x="62" y="173.0" text-anchor="end" fill="#132e46" font-size="14" font-weight="400">1×</text>
+<path d="M74 122.0 H866" stroke="#c9d7e0" stroke-width="1"/>
+<text x="62" y="127.0" text-anchor="end" fill="#132e46" font-size="14" font-weight="400">1.25×</text>
+<path d="M74 76.0 H866" stroke="#c9d7e0" stroke-width="1"/>
+<text x="62" y="81.0" text-anchor="end" fill="#132e46" font-size="14" font-weight="400">1.5×</text>
+<text x="852" y="103" text-anchor="end" fill="#006ca8" font-size="16" font-weight="700">Reflect faster</text>
+<text x="600" y="250" text-anchor="end" fill="#132e46" font-size="16" font-weight="700">FFTW faster</text>
+<text x="102" y="377" text-anchor="middle" fill="#132e46" font-size="15" font-weight="400">32</text>
+<path d="M92 168 V112.57" stroke="#006ca8" stroke-width="5"/>
+<circle cx="92" cy="112.57" r="5" fill="#006ca8"/>
+<path d="M112 168 V176.74" stroke="#b3430a" stroke-width="5"/>
+<rect x="107.5" y="172.24" width="9" height="9" fill="#b3430a"/>
+<text x="194" y="377" text-anchor="middle" fill="#132e46" font-size="15" font-weight="400">64</text>
+<path d="M184 168 V107.35" stroke="#006ca8" stroke-width="5"/>
+<circle cx="184" cy="107.35" r="5" fill="#006ca8"/>
+<path d="M204 168 V181.82" stroke="#b3430a" stroke-width="5"/>
+<rect x="199.5" y="177.32" width="9" height="9" fill="#b3430a"/>
+<text x="286" y="377" text-anchor="middle" fill="#132e46" font-size="15" font-weight="400">128</text>
+<path d="M276 168 V128.04" stroke="#006ca8" stroke-width="5"/>
+<circle cx="276" cy="128.04" r="5" fill="#006ca8"/>
+<path d="M296 168 V182.31" stroke="#b3430a" stroke-width="5"/>
+<rect x="291.5" y="177.81" width="9" height="9" fill="#b3430a"/>
+<text x="378" y="377" text-anchor="middle" fill="#132e46" font-size="15" font-weight="400">256</text>
+<path d="M368 168 V135.0" stroke="#006ca8" stroke-width="5"/>
+<circle cx="368" cy="135.0" r="5" fill="#006ca8"/>
+<path d="M388 168 V173.02" stroke="#b3430a" stroke-width="5"/>
+<rect x="383.5" y="168.52" width="9" height="9" fill="#b3430a"/>
+<text x="470" y="377" text-anchor="middle" fill="#132e46" font-size="15" font-weight="400">512</text>
+<path d="M460 168 V135.95" stroke="#006ca8" stroke-width="5"/>
+<circle cx="460" cy="135.95" r="5" fill="#006ca8"/>
+<path d="M480 168 V178.25" stroke="#b3430a" stroke-width="5"/>
+<rect x="475.5" y="173.75" width="9" height="9" fill="#b3430a"/>
+<text x="562" y="377" text-anchor="middle" fill="#132e46" font-size="15" font-weight="400">1,024</text>
+<path d="M552 168 V143.68" stroke="#006ca8" stroke-width="5"/>
+<circle cx="552" cy="143.68" r="5" fill="#006ca8"/>
+<path d="M572 168 V188.86" stroke="#b3430a" stroke-width="5"/>
+<rect x="567.5" y="184.36" width="9" height="9" fill="#b3430a"/>
+<text x="654" y="377" text-anchor="middle" fill="#132e46" font-size="15" font-weight="400">2,048</text>
+<path d="M644 168 V301.41" stroke="#006ca8" stroke-width="5"/>
+<circle cx="644" cy="301.41" r="5" fill="#006ca8"/>
+<path d="M664 168 V307.63" stroke="#b3430a" stroke-width="5"/>
+<rect x="659.5" y="303.13" width="9" height="9" fill="#b3430a"/>
+<text x="746" y="377" text-anchor="middle" fill="#132e46" font-size="15" font-weight="400">4,096</text>
+<path d="M736 168 V299.85" stroke="#006ca8" stroke-width="5"/>
+<circle cx="736" cy="299.85" r="5" fill="#006ca8"/>
+<path d="M756 168 V303.01" stroke="#b3430a" stroke-width="5"/>
+<rect x="751.5" y="298.51" width="9" height="9" fill="#b3430a"/>
+<text x="838" y="377" text-anchor="middle" fill="#132e46" font-size="15" font-weight="400">8,192</text>
+<path d="M828 168 V292.09" stroke="#006ca8" stroke-width="5"/>
+<circle cx="828" cy="292.09" r="5" fill="#006ca8"/>
+<path d="M848 168 V303.22" stroke="#b3430a" stroke-width="5"/>
+<rect x="843.5" y="298.72" width="9" height="9" fill="#b3430a"/>
+<text x="466" y="402" text-anchor="middle" fill="#132e46" font-size="15" font-weight="400">Complex points per transform</text>
+</svg>

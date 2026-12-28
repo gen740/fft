@@ -10,6 +10,17 @@ from diamond import Network
 from diamond_emit import Emit
 from collections import Counter
 
+@lru_cache(maxsize=1)
+def reflect_stream(n):
+    # Reuse the same power-of-two program in all odd-factor columns.
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    try:
+        from reflect import plan
+        return plan(n, policy="short").slp
+    finally:
+        sys.path.pop(0)
+
+
 def factors(n):
     s=[]
     i=2
@@ -313,11 +324,13 @@ class DAG:
             out[j+r],out[j+3*r]=self.lazy_pair(materialize(ev[j+r]),Q)
         return out
 
-    def pow2(self,x,new):
+    def pow2(self,x,kernel):
         m=len(x).bit_length()-1
         f=io.StringIO()
-        if new:circuit(m,f,False)
-        else:Emit(Network(m,rot=True,tree=True),out=f).build()
+        if kernel == "reflect":f.write(reflect_stream(len(x)))
+        elif kernel == "bridge":circuit(m,f,False)
+        elif kernel == "walsh":Emit(Network(m,rot=True,tree=True),out=f).build()
+        else:raise ValueError(kernel)
         lines=f.getvalue().splitlines()
         assert lines[0].split()==['ABFMA','3',str(len(x)),'complex']
         c=[ONE];w=[W(0,ONE)]+[v for row in x for v in row];out=[]
@@ -330,7 +343,7 @@ class DAG:
             elif tag=='Y':out.append(tuple(self.norm(read(i)) for i in a))
             else:raise ValueError(tag)
         return out
-    def good_thomas(self,x,new=False):
+    def good_thomas(self,x,kernel="walsh"):
         """Coprime prime-factor algorithm: CRT input/output permutations, no twiddles."""
         n=len(x);a=n&-n;b=n//a
         ai=pow(a,-1,b) if b>1 else 0
@@ -338,7 +351,7 @@ class DAG:
         rows=[self.odd([x[(i*b*bi+j*a*ai)%n] for j in range(b)]) for i in range(a)]
         out=[None]*n
         for v in range(b):
-            y=self.pow2([row[v] for row in rows],new)
+            y=self.pow2([row[v] for row in rows],kernel)
             for u,entry in enumerate(y):
                 k=(u*b+v*a)%n
                 assert out[k] is None
@@ -353,7 +366,7 @@ class DAG:
         for k0 in range(m):
             y=[self.rotate(a[j][k0],n,j*k0) for j in range(q)]
             if not absorb:y=[self.normalize(k) for k in y]
-            out[k0::m]=self.pow2(y,new)
+            out[k0::m]=self.pow2(y,"bridge" if new else "walsh")
         return out
 
 def write_circuit(path,n,mode):
@@ -363,7 +376,9 @@ def write_circuit(path,n,mode):
         out=[materialize(row) for row in dag.deep(x,.10 if mode=='deep_guarded' else 0.)]
     elif mode in ('split','fused','guarded'):
         out=dag.split(x,mode!='split',.10 if mode=='guarded' else 0.)
-    elif mode.startswith('pfa_'):out=dag.good_thomas(x,'new' in mode)
+    elif mode.startswith('pfa_'):
+        kernels = {'pfa_old': 'walsh', 'pfa_new': 'bridge', 'pfa_reflect': 'reflect'}
+        out = dag.good_thomas(x, kernels[mode])
     else:out=dag.mixed(x,'new' in mode,'absorb' in mode)
     out=[w.i for row in out for w in dag.normalize(row)]
     counts=dag.counts

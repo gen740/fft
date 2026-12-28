@@ -1,0 +1,6 @@
+Machine: Apple M3 Max, 14 CPU cores, arm64, macOS 27.3 (26C62)
+Compiler: Apple clang version 21.0.0 (clang-2100.5.3.3)
+Flags: -std=c++20 -O3 -ffp-contract=off -mcpu=native
+FFTW: fftw-3.3.11-neon (double)
+Base revision for Bridge and Reflect short: b4be2c1996b340790c1ef7d59bb2093f35748e1f
+Reflect ABFMA 3 SHA-256: 930bf7d408db0ba474ad0cb9906f5a2fafe5fe246c56b698acdc62ba45db29a5

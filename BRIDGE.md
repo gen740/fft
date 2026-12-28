@@ -1,10 +1,10 @@
 # Bridge FFT
 
-[Reflect FFT](README.md) · [Both papers](paper/README.md)
+[Reflect FFT](README.md) · [Main paper (PDF)](paper/main.pdf)
 
 The idea is to share work across three consecutive stages of a conjugate-pair FFT. The two odd children each leave out half of their final outputs. Their parent uses the surviving values to form the Walsh sums and then shares a temporary between two rotations.
 
-[Paper (PDF)](paper/fft.pdf) · [LaTeX and evidence](paper/README.md) · [Arbitrary-length benchmark](bridge/native/any/README.md)
+[Earlier Bridge draft](paper/fft.pdf) · [LaTeX and evidence](paper/README.md) · [Arbitrary-length benchmark](bridge/native/any/README.md)
 
 [Short proof](bridge/SHORT-PROOF.md) · [Lean proofs for 7/3](lean/fma/README.md) · [Full construction](bridge/README.md) · [Prior work](bridge/PRIOR-ART.md) · [Native kernels](bridge/native/README.md) · [AVX2 register schedule](bridge/native/any/x86_64/exact/scheduled/README.md)
 
@@ -117,7 +117,7 @@ The table gives median execution times in µs for one worker, double precision, 
 
 The [M3 Max results](bridge/native/any/fixed_modes/modes.csv) come from the original two-lane replay. In the [separate i9 run](bridge/native/any/tuned/modes.csv), the [fixed AVX2 kernels](bridge/native/any/x86_64/AVX_NOTES.md) ran 1.68–1.79× as fast as the same two-lane plans in paired measurements. They beat the best FFTW mode only for 65,536 interleaved points. The 1,024-point kernels use 31,744 operations for split data and 30,208 for interleaved data.
 
-In the earlier comparison across 19 lengths and two layouts, the same frozen two-lane selections beat the fastest tested FFTW mode by paired median in **33/38** cases on the [M3 Max](bridge/native/any/fixed_modes/modes.csv) and **6/38** on the [i9](bridge/native/any/x86_modes/modes.csv). The median relative MAD of paired times for identical plan instances was 1.99% on the Mac and 0.31% on the i9. Small margins are uncertain. The [first AVX2 comparison](bridge/native/any/avx_modes/modes.csv) and [odd-product revision](bridge/native/any/x86_odd/modes.csv) were performed separately after seeing weaknesses in the original suite. The [paper](paper/fft.pdf) reports both layouts and the limitations of these measurements.
+In the earlier comparison across 19 lengths and two layouts, the same frozen two-lane selections beat the fastest tested FFTW mode by paired median in **33/38** cases on the [M3 Max](bridge/native/any/fixed_modes/modes.csv) and **6/38** on the [i9](bridge/native/any/x86_modes/modes.csv). The median relative MAD of paired times for identical plan instances was 1.99% on the Mac and 0.31% on the i9. Small margins are uncertain. The [first AVX2 comparison](bridge/native/any/avx_modes/modes.csv) and [odd-product revision](bridge/native/any/x86_odd/modes.csv) were performed separately after seeing weaknesses in the original suite. Table 5 of the [main paper](paper/main.pdf) compares the full Bridge circuit and the tiled kernels. A [separate experiment](bridge/native/batch/README.md) measures throughput for two simultaneous Bridge transforms.
 
 ## Bridge C++ on Apple Silicon
 

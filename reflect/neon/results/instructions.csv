@@ -1,0 +1,4 @@
+symbol,instructions,add_sub_vectors,fma_vectors,scalar_gates
+reflect1024,29223,1619,9300,21838
+reflect1024_split,33323,1619,9300,21838
+initial1024,30969,1619,9300,21838

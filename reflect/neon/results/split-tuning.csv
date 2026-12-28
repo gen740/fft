@@ -1,0 +1,11 @@
+screen,input,output,rounds,median_ns
+1,lane,lane,25,1594.0347
+1,zip,lane,25,1594.686
+1,lane,extract,25,1584.5742
+1,zip,extract,25,1602.7427
+1,convert,convert,25,1661.8242
+2,lane,lane,31,1576.2734
+2,zip,lane,31,1592.4478
+2,lane,extract,31,1588.3179
+2,zip,extract,31,1593.811
+2,convert,convert,31,1638.8345

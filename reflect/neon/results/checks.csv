@@ -1,0 +1,3 @@
+layout,bases,random,max_abs_basis,max_rel_l2,scalar_mismatches
+interleaved,2048,32,2.56461518688e-14,1.70357924287e-15,0
+split,2048,32,2.56461518688e-14,1.70371211033e-15,0
